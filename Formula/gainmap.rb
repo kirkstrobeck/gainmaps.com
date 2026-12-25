@@ -3,7 +3,7 @@ class Gainmap < Formula
   homepage "https://gainmaps.com"
   url "https://github.com/kirkstrobeck/gainmaps/releases/download/v1.2.0/gainmap-1.2.0.tgz"
   version "1.2.0"
-  sha256 "1c5fef79dcf47b43ef9f7fecf1cbf95d7e9409100fa4f576fd397e39b1d6e13a"
+  sha256 "19c7cbfedc4d5108e49dd9ac077630304278199c8378be3b5f2cfef34b9f6221"
   license "MIT"
   head "https://github.com/kirkstrobeck/gainmaps.git", branch: "main"
 

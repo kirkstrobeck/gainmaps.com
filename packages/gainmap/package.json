@@ -6,7 +6,7 @@
   "author": "Kirk Strobeck <kirk@strobeck.com>",
   "repository": {
     "type": "git",
-    "url": "https://github.com/kirkstrobeck/gainmaps.git",
+    "url": "https://github.com/kirkstrobeck/gainmaps.com.git",
     "directory": "packages/gainmap"
   },
   "homepage": "https://www.gainmaps.com",
