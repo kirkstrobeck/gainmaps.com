@@ -12,8 +12,8 @@ trap 'rm -rf "$TMP" "$NODE_TMP"' EXIT
 
 die() { printf 'gainmap: %s\n' "$1" >&2; exit 1; }
 
-mkdir -p "$INSTALL_DIR" || die "$INSTALL_DIR is not writable — try: GAINMAP_INSTALL_DIR=~/.local/bin curl -fsSL https://gainmaps.com/install.sh | sh"
-[ -w "$INSTALL_DIR" ] || die "$INSTALL_DIR is not writable — try: GAINMAP_INSTALL_DIR=~/.local/bin curl -fsSL https://gainmaps.com/install.sh | sh"
+mkdir -p "$INSTALL_DIR" || die "$INSTALL_DIR is not writable — try: curl -fsSL https://gainmaps.com/install.sh | GAINMAP_INSTALL_DIR=~/.local/bin sh"
+[ -w "$INSTALL_DIR" ] || die "$INSTALL_DIR is not writable — try: curl -fsSL https://gainmaps.com/install.sh | GAINMAP_INSTALL_DIR=~/.local/bin sh"
 
 case "$TARBALL" in
   http://*|https://*)
