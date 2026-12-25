@@ -36,8 +36,8 @@ Some original notes were already implemented before this file was cleaned up. Ch
 ## Repository Size And Assets
 
 - [x] Squash the repository history into one root commit.
-- [x] Move high-resolution photo source assets out of the repository and document Supabase static storage.
-- [x] Keep photo catalog assets hosted under a Supabase tenant path.
+- [x] Move high-resolution photo source assets out of the repository and document where catalog files live.
+- [x] Serve web-sized photo catalog files from the app (apps/web/public/photos).
 - [x] Document that photo source files are not stored in the repository.
 - [ ] Verify GitHub-reported repository size after remote history cleanup and garbage collection.
 - [ ] Reduce the full local checkout footprint where possible without counting dependency/build caches.

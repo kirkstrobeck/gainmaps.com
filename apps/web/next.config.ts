@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
   // Let our /ingest/flags/ rewrite fire before Next.js redirects the trailing slash.
   skipTrailingSlashRedirect: true,
   images: {
-    // Photo tiles are served via plain <img> from Supabase Storage, not next/image.
+    // Photo tiles are committed under public/photos and served via plain <img>, not next/image.
     remotePatterns: [],
     // Normalize to one quality value to eliminate build warnings and runtime drift.
     qualities: [75],
@@ -57,13 +57,13 @@ const nextConfig: NextConfig = {
           },
           {
             // CSP: PostHog proxied same-origin via /ingest. Fonts self-hosted via next/font.
-            // Photo tiles are served from Supabase Storage.
+            // Photo tiles are same-origin static files under /photos.
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
               `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ""}`,
               "style-src 'self' 'unsafe-inline'",
-              "img-src 'self' data: blob: https://icquwwyymqnvhcpufxje.supabase.co",
+              "img-src 'self' data: blob:",
               "font-src 'self'",
               "connect-src 'self' https://us.i.posthog.com",
               "worker-src 'self' blob:",
@@ -87,6 +87,11 @@ const nextConfig: NextConfig = {
             ].join("; "),
           },
         ],
+      },
+      {
+        // Files can be regenerated under the same name, so long-lived but not immutable.
+        source: "/photos/:slug/:file(.+\\.jpg)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }],
       },
       {
         source: "/install.sh",

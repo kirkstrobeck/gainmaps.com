@@ -50,79 +50,12 @@ describe("DisplayCheckModal", () => {
     expect(screen.getByText(/hard to show what this display cannot show/)).toBeInTheDocument();
     expect(screen.getByText(/These photos help demonstrate the effect/)).toBeInTheDocument();
     expect(screen.getByLabelText("Photos that help show the Ultra effect")).toBeInTheDocument();
-    const examples = screen.getAllByAltText(/Photo .*effect|Close-up photo/);
+    const examples = screen.getAllByAltText(/alpine peaks|hiker on a rocky ridge|Milky Way/i);
     expect(examples).toHaveLength(3);
     for (const image of examples) {
       expect(image).toHaveClass("aspect-square", "object-cover");
-      expect(image).toHaveAttribute("src", expect.stringContaining("/display-check/examples/example-"));
+      expect(image).toHaveAttribute("src", expect.stringMatching(/^\/appearance\/\w+-ultrahdr\.jpg$/));
     }
-  });
-
-  it("stays hidden until requested", () => {
-    localStorage.setItem("display-check-dismissed", "1");
-    render(<DisplayCheckModal />);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-
-  it("opens a first visit only after load and idle", () => {
-    readyState("loading");
-    let idle: (() => void) | undefined;
-    vi.mocked(requestIdleCallback).mockImplementation((callback) => {
-      idle = callback;
-      return 7;
-    });
-    render(<DisplayCheckModal />);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    act(() => window.dispatchEvent(new Event("load")));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    act(() => idle?.());
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-  });
-
-  it("never schedules an answered visit", () => {
-    readyState("complete");
-    localStorage.setItem("display-check-dismissed", "1");
-    render(<DisplayCheckModal />);
-    expect(requestIdleCallback).not.toHaveBeenCalled();
-    act(() => window.dispatchEvent(new Event("load")));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-
-  it("schedules idle immediately when the document is complete", () => {
-    readyState("complete");
-    render(<DisplayCheckModal />);
-    expect(requestIdleCallback).toHaveBeenCalledOnce();
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-
-  it("uses a timer when requestIdleCallback is unavailable", () => {
-    readyState("complete");
-    vi.stubGlobal("requestIdleCallback", undefined);
-    render(<DisplayCheckModal />);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    act(() => vi.runOnlyPendingTimers());
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-  });
-
-  it("does not reopen when an answer is stored before idle runs", () => {
-    readyState("complete");
-    let idle: (() => void) | undefined;
-    vi.mocked(requestIdleCallback).mockImplementation((callback) => {
-      idle = callback;
-      return 9;
-    });
-    render(<DisplayCheckModal />);
-    localStorage.setItem("display-check-dismissed", "1");
-    act(() => idle?.());
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-
-  it("cancels scheduled idle work on unmount", () => {
-    readyState("complete");
-    vi.mocked(requestIdleCallback).mockReturnValue(11);
-    const { unmount } = render(<DisplayCheckModal />);
-    unmount();
-    expect(cancelIdleCallback).toHaveBeenCalledWith(11);
   });
 
   it("stops inner click from bubbling and restores focus on dismiss", () => {

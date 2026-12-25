@@ -9,7 +9,7 @@ A gain map JPEG carries an SDR base image plus a brightness map for HDR displays
 - apps/web: Next.js app for the browser converter, galleries, documentation, Product Hunt launch links, and Ultra text demos.
 - packages/gainmap: gainmap CLI and TypeScript library for local, batch, and CI conversion.
 - skills/ultra-text: reusable agent skill for the accessible canvas-mask Ultra text implementation used on the site.
-- tools/logos and tools/photos: asset pipelines for local logo variants and Supabase-backed photo metadata.
+- tools/logos and tools/photos: asset pipelines for local logo variants and committed photo files.
 
 The repository history was intentionally squashed for public release. Current main is the public source of truth.
 
@@ -44,7 +44,7 @@ Recommended path: install the skill so projects can receive future Ultra text re
 
 ## Assets
 
-High-resolution photo source files are not stored in the repository. Photo catalog assets are hosted in Supabase static storage. The logo showcase keeps generated local SDR and Ultra HDR JPEG variants under apps/web/public/logos.
+High-resolution photo source files are not stored in the repository. The web-sized photo catalog (400, 800, and 1280 pixels wide) is committed under apps/web/public/photos and served by the app; rebuild it from Unsplash with `pnpm photos:build`. The logo showcase keeps generated local SDR and Ultra HDR JPEG variants under apps/web/public/logos.
 
 ## Links
 

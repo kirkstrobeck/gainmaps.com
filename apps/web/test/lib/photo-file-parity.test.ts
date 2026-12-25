@@ -1,60 +1,67 @@
-import { describe, it, expect } from "vitest";
-import { execSync } from "node:child_process";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import {
   PHOTOS,
   PHOTO_SRC_WIDTHS,
-  PHOTO_STORAGE_BASE_URL,
   photoGainmapSrc,
   photoGainmapSrcset,
   photoStandardSrc,
   photoStandardSrcset,
 } from "@/lib/photos/catalog";
 
-const REPO_ROOT = join(process.cwd(), "../..");
-const STORAGE_ORIGIN = "https://icquwwyymqnvhcpufxje.supabase.co";
-const STORAGE_PREFIX = `${PHOTO_STORAGE_BASE_URL}/photos/`;
+// These check the real committed files, never a mock.
+const PUBLIC_ROOT = join(process.cwd(), "public");
+const BUDGET_BYTES = 120_000_000;
 
-function trackedPublicPhotos(): readonly string[] {
-  return execSync("git ls-files -z -- apps/web/public/photos", { cwd: REPO_ROOT })
-    .toString()
-    .split("\0")
-    .filter(Boolean);
+function urlsFrom(srcset: string): readonly string[] {
+  return srcset.split(", ").map((entry) => entry.split(" ")[0]!);
 }
 
-function widthsFrom(srcset: string): readonly number[] {
-  return srcset.split(", ").map((entry) => Number(entry.match(/(\d+)w$/)?.[1]));
+/** Every URL the site can request for one photo: all srcsets and fixed-width src values. */
+function requestableUrls(photo: (typeof PHOTOS)[number]): readonly string[] {
+  return [
+    ...urlsFrom(photoStandardSrcset(photo)),
+    ...urlsFrom(photoGainmapSrcset(photo)),
+    ...PHOTO_SRC_WIDTHS.flatMap((w) => [photoStandardSrc(photo, w), photoGainmapSrc(photo, w)]),
+  ];
 }
 
-describe("remote photo storage parity", () => {
-  it("does not track generated photo binaries in git", () => {
-    expect(trackedPublicPhotos()).toEqual([]);
+describe("photo file parity", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
-  it("uses the Supabase static tenant prefix", () => {
-    expect(PHOTO_STORAGE_BASE_URL).toBe(`${STORAGE_ORIGIN}/storage/v1/object/public/static/gainmaps.com`);
-    expect(photoStandardSrc(PHOTOS[0]!).startsWith(STORAGE_PREFIX)).toBe(true);
-    expect(photoGainmapSrc(PHOTOS[0]!).startsWith(STORAGE_PREFIX)).toBe(true);
+  it("has a file on disk for every URL the site can request", () => {
+    const missing = PHOTOS.flatMap(requestableUrls).filter((url) => !existsSync(join(PUBLIC_ROOT, url)));
+    expect(missing).toEqual([]);
   });
 
-  it("keeps standard and gainmap files under matching remote slug paths", () => {
-    for (const photo of PHOTOS) {
-      expect(photoStandardSrc(photo, 400)).toBe(`${STORAGE_PREFIX}${photo.slug}/standard-400.jpg`);
-      expect(photoGainmapSrc(photo, 400)).toBe(`${STORAGE_PREFIX}${photo.slug}/gainmap-400.jpg`);
-    }
+  it("has no photo directory without a catalog entry", () => {
+    expect(readdirSync(join(PUBLIC_ROOT, "photos")).sort()).toEqual(PHOTOS.map((p) => p.slug).sort());
   });
 
-  it("keeps standard and gainmap srcsets at matching width descriptors", () => {
-    for (const photo of PHOTOS) {
-      expect(widthsFrom(photoGainmapSrcset(photo))).toEqual(widthsFrom(photoStandardSrcset(photo)));
-    }
+  it("keeps the committed photos within the size budget", () => {
+    const root = join(PUBLIC_ROOT, "photos");
+    const total = readdirSync(root, { recursive: true, encoding: "utf8" })
+      .filter((name) => name.endsWith(".jpg"))
+      .reduce((sum, name) => sum + statSync(join(root, name)).size, 0);
+    expect(total).toBeLessThanOrEqual(BUDGET_BYTES);
   });
 
-  it("still caps variants to the intrinsic photo width", () => {
-    for (const photo of PHOTOS) {
-      const expected = PHOTO_SRC_WIDTHS.filter((w) => w <= photo.width);
-      expect(widthsFrom(photoStandardSrcset(photo))).toEqual(expected);
-      expect(widthsFrom(photoGainmapSrcset(photo))).toEqual(expected);
-    }
+  it("treats an empty storage base override as unset", async () => {
+    vi.stubEnv("NEXT_PUBLIC_PHOTO_STORAGE_BASE_URL", "");
+    vi.resetModules();
+    const fresh = await import("@/lib/photos/catalog");
+    expect(fresh.PHOTO_STORAGE_BASE_URL).toBe("");
+    expect(fresh.photoStandardSrc(fresh.PHOTOS[0]!)).toBe(`/photos/${fresh.PHOTOS[0]!.slug}/standard-1280.jpg`);
+  });
+
+  it("honours a storage base override without its trailing slash", async () => {
+    vi.stubEnv("NEXT_PUBLIC_PHOTO_STORAGE_BASE_URL", "https://images.example/base/");
+    vi.resetModules();
+    const fresh = await import("@/lib/photos/catalog");
+    expect(fresh.photoGainmapSrc(fresh.PHOTOS[0]!)).toMatch(/^https:\/\/images\.example\/base\/photos\//);
+    expect(fresh.photoAbsoluteUrl(fresh.photoGainmapSrc(fresh.PHOTOS[0]!))).toMatch(/^https:\/\/images\.example\//);
   });
 });

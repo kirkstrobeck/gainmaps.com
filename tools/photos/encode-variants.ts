@@ -1,41 +1,30 @@
 // Gainmaps by Kirk Strobeck – https://gainmaps.com
 
 /**
- * Encode Ultra HDR gain map JPEGs at multiple widths from a single RGBA buffer.
- *
- * Called by build-photos.ts after rasterising at max edge. Produces:
- *   gainmap-400.jpg   — thumbnail / narrow viewport
- *   gainmap-800.jpg   — mid-size
- *   gainmap-1280.jpg  — full size
- *   gainmap-1600.jpg  — large desktop / DPR-2 gallery
- *   gainmap-2048.jpg  — high-DPR desktop
- *   gainmap-2560.jpg  — max (DPR-2 hero at 1440-wide viewport)
- *   standard-400.jpg  — SDR primary extracted via `gainmap extract-sdr`
- *   standard-800.jpg
- *   standard-1280.jpg
- *   standard-1600.jpg
- *   standard-2048.jpg
- *   standard-2560.jpg
+ * Encode Ultra HDR gain map JPEGs and their SDR siblings at the given widths
+ * from a single RGBA buffer: gainmap-<w>.jpg and standard-<w>.jpg.
  *
  * Shells out to packages/gainmap/dist/cli.js so the encode and SDR extract paths
  * match what the published CLI delivers to end users.
  */
-import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync, copyFileSync } from "node:fs";
+import { execFile } from "node:child_process";
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
+import { promisify } from "node:util";
 
 import sharp from "sharp";
 
-export const PHOTO_WIDTHS = [400, 800, 1280, 1600, 2048, 2560] as const;
-type PhotoWidth = (typeof PHOTO_WIDTHS)[number];
+import type { PhotoWidth } from "../../apps/web/lib/photos/widths.ts";
+import { toPlainSdr } from "./plain-sdr.ts";
 
-/** Lower quality for smaller variants to save more bytes; full quality at max. */
-const QUALITY: Record<PhotoWidth, number> = { 400: 75, 800: 80, 1280: 90, 1600: 85, 2048: 88, 2560: 90 };
+/** Chosen to keep the committed catalog under 120 MB. */
+const QUALITY: Record<PhotoWidth, number> = { 400: 75, 800: 80, 1280: 82 };
 
 const here = dirname(fileURLToPath(import.meta.url));
 const CLI = resolve(here, "../../packages/gainmap/dist/cli.js");
+const run = promisify(execFile);
 
 async function resizeRgba(
   pixels: Uint8Array,
@@ -57,65 +46,56 @@ async function resizeRgba(
   };
 }
 
+async function encodeWidth(
+  px: { pixels: Uint8Array; width: number; height: number },
+  targetW: PhotoWidth,
+  outDir: string,
+  tmp: string,
+  boost: number,
+): Promise<void> {
+  const tmpJpeg = join(tmp, `in-${targetW}.jpg`);
+  const tmpOut = join(tmp, `gainmap-${targetW}.jpg`);
+  const tmpSdr = join(tmp, `standard-${targetW}.jpg`);
+  const buf = Buffer.from(px.pixels.buffer, px.pixels.byteOffset, px.pixels.byteLength);
+  const jpeg = await sharp(buf, { raw: { width: px.width, height: px.height, channels: 4 } })
+    .jpeg({ quality: 100 })
+    .toBuffer();
+  await writeFile(tmpJpeg, jpeg);
+
+  await run(process.execPath, [
+    CLI, tmpJpeg, "-o", tmpOut,
+    "--boost", String(boost),
+    "--quality", String(QUALITY[targetW]),
+    "--matte", "white", "--force", "--no-update-check",
+  ]);
+  await run(process.execPath, [CLI, "extract-sdr", tmpOut, "-o", tmpSdr, "--force", "--no-update-check"]);
+
+  await copyFile(tmpOut, join(outDir, `gainmap-${targetW}.jpg`));
+  await writeFile(join(outDir, `standard-${targetW}.jpg`), toPlainSdr(await readFile(tmpSdr)));
+}
+
 /**
- * Encode and write gain map JPEGs at each PHOTO_WIDTHS breakpoint into outDir.
+ * Write gain map and standard JPEGs at each requested width into outDir.
  *
  * @param pixels  Raw RGBA at srcWidth × srcHeight (from rasterize()).
+ * @param widths  Output widths; none may exceed srcWidth.
  * @param boost   HDR boost level — use the same constant as the caller.
  */
 export async function encodeVariants(
   pixels: Uint8Array,
   srcWidth: number,
   srcHeight: number,
+  widths: readonly PhotoWidth[],
   outDir: string,
   boost: number = 1.0,
 ): Promise<void> {
-  mkdirSync(outDir, { recursive: true });
+  const tooWide = widths.filter((width) => width > srcWidth);
+  if (tooWide.length > 0) throw new Error(`source is ${srcWidth}px wide, cannot make ${tooWide.join("/")}w`);
 
-  const resized = await Promise.all(
-    PHOTO_WIDTHS.map((w) =>
-      resizeRgba(pixels, srcWidth, srcHeight, w).then((r) => ({ ...r, targetW: w })),
-    ),
-  );
-
-  const tmp = tmpdir();
-
-  for (const { pixels: px, width, height, targetW } of resized) {
-    if (Math.max(width, height) < targetW) continue; // source too small; skip this breakpoint
-    const quality = QUALITY[targetW as PhotoWidth];
-
-    // Write resized RGBA as a temporary JPEG for the CLI to consume.
-    const tmpJpeg = join(tmp, `gainmap-tmp-${targetW}-${Date.now()}.jpg`);
-    const tmpOut = join(tmp, `gainmap-out-${targetW}-${Date.now()}.jpg`);
-    const buf = Buffer.from(px.buffer, px.byteOffset, px.byteLength);
-    const jpegBuf = await sharp(buf, { raw: { width, height, channels: 4 } })
-      .jpeg({ quality: 100 })
-      .toBuffer();
-    writeFileSync(tmpJpeg, jpegBuf);
-
-    execFileSync(process.execPath, [
-      CLI,
-      tmpJpeg,
-      "-o", tmpOut,
-      "--boost", String(boost),
-      "--quality", String(quality),
-      "--matte", "white",
-      "--force",
-      "--no-update-check",
-    ]);
-
-    const tmpSdr = join(tmp, `gainmap-sdr-${targetW}-${Date.now()}.jpg`);
-    execFileSync(process.execPath, [
-      CLI,
-      "extract-sdr",
-      tmpOut,
-      "-o", tmpSdr,
-      "--force",
-      "--no-update-check",
-    ]);
-
-    const dest = join(outDir, `gainmap-${targetW}.jpg`);
-    copyFileSync(tmpOut, dest);
-    copyFileSync(tmpSdr, join(outDir, `standard-${targetW}.jpg`));
+  await mkdir(outDir, { recursive: true });
+  const tmp = await mkdtemp(join(tmpdir(), "gainmap-"));
+  for (const width of widths) {
+    await encodeWidth(await resizeRgba(pixels, srcWidth, srcHeight, width), width, outDir, tmp, boost);
   }
+  await rm(tmp, { recursive: true, force: true });
 }

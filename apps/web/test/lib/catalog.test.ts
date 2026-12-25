@@ -53,24 +53,13 @@ describe("photoStandardSrc", () => {
 });
 
 describe("photoStandardSrcset", () => {
-  it("contains six width entries", () => {
-    const parts = photoStandardSrcset(FIRST).split(", ");
-    expect(parts.length).toBe(6);
-  });
-  it("mirrors gainmap widths under remote /photos/<slug>/standard-", () => {
-    const src = photoStandardSrcset(FIRST);
-    expect(src).toBe(
-      [400, 800, 1280, 1600, 2048, 2560].map((w) => `${PHOTO_STORAGE_BASE_URL}/photos/${FIRST.slug}/standard-${w}.jpg ${w}w`).join(", "),
+  it("lists every width under /photos/<slug>/standard-", () => {
+    expect(photoStandardSrcset(FIRST)).toBe(
+      [400, 800, 1280].map((w) => `${PHOTO_STORAGE_BASE_URL}/photos/${FIRST.slug}/standard-${w}.jpg ${w}w`).join(", "),
     );
   });
-  it("caps at photo intrinsic width for small photos", () => {
-    const small = PHOTOS.find(p => p.width < 2560)!;
-    const parts = photoStandardSrcset(small).split(", ");
-    expect(parts.length).toBeLessThan(6);
-    parts.forEach(p => {
-      const w = parseInt(p.match(/(\d+)w$/)![1]);
-      expect(w).toBeLessThanOrEqual(small.width);
-    });
+  it("never names a width above the photo's intrinsic width", () => {
+    expect(photoStandardSrcset({ ...FIRST, width: 900 })).not.toContain("1280w");
   });
 });
 
@@ -84,18 +73,8 @@ describe("photoGainmapSrc", () => {
 });
 
 describe("photoGainmapSrcset", () => {
-  it("has six width variants", () => {
-    const parts = photoGainmapSrcset(FIRST).split(", ");
-    expect(parts.length).toBe(6);
-  });
-  it("contains 400w 800w 1280w 1600w 2048w 2560w", () => {
-    const src = photoGainmapSrcset(FIRST);
-    expect(src).toContain("400w");
-    expect(src).toContain("800w");
-    expect(src).toContain("1280w");
-    expect(src).toContain("1600w");
-    expect(src).toContain("2048w");
-    expect(src).toContain("2560w");
+  it("contains 400w 800w 1280w", () => {
+    expect(photoGainmapSrcset(FIRST).split(", ").map((part) => part.split(" ")[1])).toEqual(["400w", "800w", "1280w"]);
   });
 });
 

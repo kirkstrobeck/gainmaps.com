@@ -1,7 +1,7 @@
 import type { Photo } from "@/lib/photos/catalog";
 import { PHOTO_INTRINSIC_BY_SLUG } from "@/lib/photos/intrinsic-by-slug";
 
-/** Intrinsic width/height of the shipped long-edge-1280 JPEG pair for a photo. */
+/** Intrinsic width/height of the shipped 1280-wide JPEG pair for a photo. */
 export function photoIntrinsicSize(photo: Photo): { width: number; height: number } {
   const size = PHOTO_INTRINSIC_BY_SLUG[photo.slug];
   if (!size) {

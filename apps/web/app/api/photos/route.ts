@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { PHOTOS, photoStandardSrc, photoGainmapSrc } from "@/lib/photos/catalog";
+import { PHOTOS, photoAbsoluteUrl, photoStandardSrc, photoGainmapSrc } from "@/lib/photos/catalog";
 import { jsonOk, methodNotAllowed } from "@/lib/api-response";
 
 export async function GET(): Promise<NextResponse> {
@@ -12,8 +12,8 @@ export async function GET(): Promise<NextResponse> {
     photographer: photo.photographer,
     photographerUrl: photo.photographerUrl,
     photoUrl: photo.photoUrl,
-    standardSrc: photoStandardSrc(photo, 1280),
-    gainmapSrc: photoGainmapSrc(photo),
+    standardSrc: photoAbsoluteUrl(photoStandardSrc(photo, 1280)),
+    gainmapSrc: photoAbsoluteUrl(photoGainmapSrc(photo)),
   }));
   return jsonOk(data);
 }

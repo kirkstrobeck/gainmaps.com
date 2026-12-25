@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 
+import { PHOTO_SRC_WIDTHS } from "@/lib/photos/widths";
+
 function instrumentFor(target: EventTarget | null): HTMLElement | null {
   if (!(target instanceof Element)) return null;
   return target.closest<HTMLElement>("[data-gallery-seam]");
@@ -22,23 +24,20 @@ function snap(inst: HTMLElement, percent: number): void {
   window.setTimeout(() => inst.classList.remove("inst--animating"), 350);
 }
 
-const PHOTO_WIDTHS = [400, 800, 1280, 1600, 2048, 2560];
-
 function responsiveSources(src: string, widths: readonly number[] | string): string {
   const values = typeof widths === "string" ? widths.split(",") : widths;
   const base = src.replace(/(?:-\d+)?\.jpg$/, "");
   return values.map((width) => `${base}-${width}.jpg ${width}w`).join(", ");
 }
 
-export function GallerySeamController({ photoStorageBase }: { photoStorageBase?: string }) {
+export function GallerySeamController({ photoStorageBase = "" }: { photoStorageBase?: string }) {
   useEffect(() => {
     let active: { inst: HTMLElement; rect: DOMRect; pointer: number } | null = null;
     const deferred = document.querySelectorAll<HTMLImageElement>("img[data-seam-src]");
     const loadDeferredImage = (image: HTMLImageElement) => {
       const path = image.dataset.seamSrc!;
       const count = Number(image.dataset.seamCount);
-      const photoWidths = photoStorageBase && Number.isInteger(count) && count > 0
-        ? PHOTO_WIDTHS.slice(0, count) : undefined;
+      const photoWidths = Number.isInteger(count) && count > 0 ? PHOTO_SRC_WIDTHS.slice(0, count) : undefined;
       const src = photoWidths ? `${photoStorageBase}/photos/${path}-400.jpg` : path;
       image.srcset = photoWidths
         ? responsiveSources(src, photoWidths)

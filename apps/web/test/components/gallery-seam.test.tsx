@@ -27,10 +27,10 @@ describe("gallery seam markup", () => {
     expect(standard).toHaveAttribute("fetchpriority", "low");
     expect(standard).not.toHaveAttribute("src");
     expect(standard).toHaveAttribute("data-seam-src", `${PHOTOS[1]!.slug}/standard`);
-    expect(standard).toHaveAttribute("data-seam-count", "6");
+    expect(standard).toHaveAttribute("data-seam-count", "3");
     expect(ultra).not.toHaveAttribute("src");
     expect(ultra).toHaveAttribute("data-seam-src", `${PHOTOS[1]!.slug}/gainmap`);
-    expect(ultra).toHaveAttribute("data-seam-count", "6");
+    expect(ultra).toHaveAttribute("data-seam-count", "3");
     expect(document.querySelectorAll(".inst-corner")).toHaveLength(0);
     expect(screen.getByRole("button", { name: "SDR: Show Standard" })).toHaveAttribute("data-seam-snap", "100");
     expect(screen.getByRole("button", { name: "Ultra: Show Ultra" })).toHaveAttribute("data-seam-snap", "0");

@@ -1,6 +1,6 @@
 #!/usr/bin/env npx tsx
 /**
- * Parse CATALOG lines from bulk-find output and add them to catalog.ts.
+ * Parse CATALOG lines from bulk-find output and add them to catalog-data.ts.
  * Usage: npx tsx tools/photos/add-to-catalog.ts /tmp/bulk-find-stdout.txt <needed>
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -34,15 +34,15 @@ if (catalogLines.length < needed) {
   console.warn(`WARNING: Only found ${catalogLines.length} entries, not ${needed}`);
 }
 
-// Read catalog.ts
-const catalogPath = "/workspace/apps/web/lib/photos/catalog.ts";
+// Read catalog-data.ts
+const catalogPath = "/workspace/apps/web/lib/photos/catalog-data.ts";
 const catalogContent = readFileSync(catalogPath, "utf-8");
 
 // Find the closing `];` of the PHOTOS array
 const insertionMarker = "\n];\n";
 const idx = catalogContent.lastIndexOf(insertionMarker);
 if (idx === -1) {
-  throw new Error("Could not find closing ];\\ in catalog.ts");
+  throw new Error("Could not find closing ]; in catalog-data.ts");
 }
 
 // Build the new entries string
@@ -54,5 +54,5 @@ const newContent =
   catalogContent.slice(idx);
 
 writeFileSync(catalogPath, newContent, "utf-8");
-console.log(`Added ${catalogLines.length} entries to catalog.ts`);
+console.log(`Added ${catalogLines.length} entries to catalog-data.ts`);
 console.log(`New total: ${PHOTOS.length + catalogLines.length} photos`);

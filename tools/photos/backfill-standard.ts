@@ -9,13 +9,14 @@
  *   npx tsx tools/photos/backfill-standard.ts
  */
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 
-import { PHOTO_WIDTHS } from "./encode-variants.ts";
-import { PHOTOS } from "../../apps/web/lib/photos/catalog.ts";
+import { PHOTOS, type Photo } from "../../apps/web/lib/photos/catalog.ts";
+import { photoWidths } from "../../apps/web/lib/photos/widths.ts";
+import { toPlainSdr } from "./plain-sdr.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, "../..");
@@ -46,27 +47,18 @@ function extractOne(slug: string, width: number, missing: readonly Missing[]): r
     return [...missing, { slug, width, reason: "extract-sdr failed: " + message }];
   }
   mkdirSync(dir, { recursive: true });
-  copyFileSync(tmpSdr, join(dir, `standard-${width}.jpg`));
+  writeFileSync(join(dir, `standard-${width}.jpg`), toPlainSdr(readFileSync(tmpSdr)));
   return missing;
 }
 
-function backfillSlug(slug: string, missing: readonly Missing[]): readonly Missing {
-  return PHOTO_WIDTHS.reduce(
-    (acc, width) => extractOne(slug, width, acc),
-    missing,
-  );
+function backfillPhoto(photo: Photo, missing: readonly Missing[]): readonly Missing[] {
+  return photoWidths(photo.width).reduce((acc, width) => extractOne(photo.slug, width, acc), missing);
 }
 
 function main(): void {
-  const missing = PHOTOS.reduce(
-    (acc, photo) => backfillSlug(photo.slug, acc),
-    [] as readonly Missing[],
-  );
-  const expected = PHOTOS.length * PHOTO_WIDTHS.length;
-  process.stdout.write(
-    "backfill-standard: " + PHOTOS.length + " slugs × " + PHOTO_WIDTHS.length +
-      " widths = " + expected + " files" + String.fromCharCode(10),
-  );
+  const missing = PHOTOS.reduce((acc, photo) => backfillPhoto(photo, acc), [] as readonly Missing[]);
+  const expected = PHOTOS.reduce((sum, photo) => sum + photoWidths(photo.width).length, 0);
+  process.stdout.write(`backfill-standard: ${PHOTOS.length} slugs, ${expected} files\n`);
   if (missing.length === 0) {
     process.stdout.write("ok: all standard siblings written" + String.fromCharCode(10));
     return;
