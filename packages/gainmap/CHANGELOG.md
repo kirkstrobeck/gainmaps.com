@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.2.0 — 2026-12-25
+
+> **npm global users:** self-update was broken, so `gainmap update` may not have upgraded you. Run `npm install -g gainmap@latest` by hand.
+
+### Changed
+
+- Default `--boost` is now 1 (6.00× headroom); 1.1.0 used 0.5 (3.34×). Pass `--boost 0.5` for the old output
+- `extract-sdr` output no longer carries gain map metadata
+- Directory runs skip outputs from an earlier run instead of writing `photo-gain-gain.jpg`
+- Two inputs that would write one output, or `-f` over another input, now exit 2 and write nothing
+
+### Fixed
+
+- `-i --dry-run=true` overwrote the original; boolean flags now take `true`/`false`/`1`/`0`
+- `-R <file> -o <dir>` and recursive inputs outside the current directory could write outside `<dir>`, over originals with `-f`
+- `--exclude '**/raw/**'` missed a top-level `raw/`
+- Self-update did not follow the npm bin symlink, and npm under a Homebrew Node was taken for the formula
+- The curl self-update reported success when the download failed, and `--auto-update` printed "Updated" without updating
+- A directory holding one image failed when the `-o` directory did not exist
+- `extract-sdr` ignored `-n` and `--quiet`
+- Errors now name the file, and `--quiet --continue` reports them
+- A symlink named on the command line was not converted
+- The installer's hint for an unwritable directory set `GAINMAP_INSTALL_DIR` for `curl` instead of `sh`
+
 ## 1.1.0 — 2026-08-27
 
 - **Breaking:** default sibling suffix is `-gain` (`photo.jpg` → `photo-gain.jpg`); it was `-gainmap`

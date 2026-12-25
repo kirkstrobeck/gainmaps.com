@@ -2,7 +2,7 @@
 # gainmap installer — gainmaps.com/install.sh
 set -eu
 
-TARBALL="${GAINMAP_TARBALL:-https://registry.npmjs.org/gainmap/-/gainmap-1.1.0.tgz}"
+TARBALL="${GAINMAP_TARBALL:-https://registry.npmjs.org/gainmap/-/gainmap-1.2.0.tgz}"
 INSTALL_DIR="${GAINMAP_INSTALL_DIR:-$HOME/.local/bin}"
 LIBEXEC="${GAINMAP_LIBEXEC:-$HOME/.gainmap/runtime}"
 NODE_VERSION="${GAINMAP_NODE_VERSION:-24.19.0}"
