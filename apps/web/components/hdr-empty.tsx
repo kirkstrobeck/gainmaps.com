@@ -55,7 +55,7 @@ export function HdrEmpty({ addFiles, rejected = [], dragActive, dropHandlers }: 
                   <UltraWord text="Drop images here to make them HDR." typeClassName="font-display mx-auto max-w-4xl text-4xl font-bold leading-[1.02] tracking-normal sm:text-5xl lg:text-6xl" intensity={TEXT_ULTRA_INTENSITY} />
                 </h1>
                 <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-[var(--muted)] sm:text-base">
-                  Processed 100% in your browser by a service worker. Nothing leaves. Compare the output, then download.
+                  Processed 100% in your browser by a service worker. Your images are never uploaded. Compare the output, then download.
                 </p>
               </div>
               <RejectedFilesNotice names={rejected} />

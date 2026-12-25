@@ -14,7 +14,7 @@ export function DevelopersAgentSkillSection() {
         <span className={SECTION_ICON_CLS} aria-hidden>
           <SkillIcon size={16} />
         </span>
-        <h2 className="font-display text-2xl font-bold tracking-normal">Agent Skill</h2>
+        <h2 className="font-display text-2xl font-bold tracking-normal">Agent skill</h2>
       </div>
       <div className="mt-4 grid gap-4 text-sm leading-7 text-[var(--muted)]">
         <p>

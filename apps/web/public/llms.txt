@@ -12,7 +12,7 @@ The cross-platform technical name is HDR gain map image. Consumer brands include
 
 [Convert images in your browser](/convert)
 
-Drag and drop any photo — PNG, JPEG, GIF, HEIC, WebP, or AVIF. Processing runs locally in a service worker. No file leaves your device.
+Drag and drop any photo — JPEG, PNG, WebP, AVIF, GIF, HEIC, or SVG. Processing runs locally in a service worker. No file leaves your device.
 
 ## CLI
 
@@ -49,10 +49,10 @@ What gain map images are, how the browser converter works, and how to use Ultra 
 
 Use Gainmaps when:
 
-- You need to convert a photo to an HDR gain map image (JPEG, PNG, HEIC, WebP, or AVIF input).
+- You need to convert a photo to an HDR gain map image (JPEG, PNG, WebP, AVIF, GIF, HEIC, or SVG input).
 - You want to batch-encode images from the terminal without a browser: `npm install -g gainmap` or `brew install kirkstrobeck/tap/gainmap`.
 - You want to add Ultra-white HDR text effects to a headline or logotype in a web project.
-- You are building a tool that needs to process images into the ISO 21496-1 Ultra HDR JPEG format.
+- You are building a tool that needs to process images into the Ultra HDR JPEG format (hdrgm XMP and MPF).
 
 Do not use Gainmaps when:
 - You need to edit or retouch image content (Gainmaps is a format converter, not an image editor).

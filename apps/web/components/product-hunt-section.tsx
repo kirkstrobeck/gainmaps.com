@@ -20,7 +20,7 @@ export function ProductHuntSection() {
             href={PRODUCT_HUNT_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-1 inline-flex w-fit items-center gap-2 rounded-[var(--radius)] border border-[#da552f]/60 bg-[color-mix(in_srgb,#da552f_14%,var(--panel))] px-4 py-2 text-sm font-semibold text-[#ff8a3d] transition hover:border-[#da552f] hover:bg-[color-mix(in_srgb,#da552f_20%,var(--panel))] hover:text-[#ff9f5a]"
+            className="mt-1 inline-flex w-fit items-center gap-2 rounded-[var(--radius)] border border-[#da552f]/60 bg-[color-mix(in_srgb,#da552f_14%,var(--panel))] px-4 py-2 text-sm font-semibold text-[color:var(--product-hunt)] transition hover:border-[#da552f] hover:bg-[color-mix(in_srgb,#da552f_20%,var(--panel))]"
             aria-label="Upvote on Product Hunt"
           >
             View on Product Hunt →

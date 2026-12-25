@@ -26,7 +26,7 @@ const shareButtonClass = cn(
 
 const productHuntButtonClass = cn(
   shareButtonClass,
-  "border-[#da552f]/60 bg-[color-mix(in_srgb,#da552f_14%,var(--panel))] text-[#ff8a3d] hover:border-[#da552f] hover:bg-[color-mix(in_srgb,#da552f_20%,var(--panel))] hover:text-[#ff9f5a]",
+  "border-[#da552f]/60 bg-[color-mix(in_srgb,#da552f_14%,var(--panel))] text-[color:var(--product-hunt)] hover:border-[#da552f] hover:bg-[color-mix(in_srgb,#da552f_20%,var(--panel))]",
 );
 
 const menuShareButtonClass = cn(
@@ -37,7 +37,7 @@ const menuShareButtonClass = cn(
 
 const menuProductHuntButtonClass = cn(
   menuShareButtonClass,
-  "border-[#da552f]/60 bg-[color-mix(in_srgb,#da552f_14%,var(--panel))] text-[#ff8a3d] hover:border-[#da552f] hover:bg-[color-mix(in_srgb,#da552f_20%,var(--panel))] hover:text-[#ff9f5a]",
+  "border-[#da552f]/60 bg-[color-mix(in_srgb,#da552f_14%,var(--panel))] text-[color:var(--product-hunt)] hover:border-[#da552f] hover:bg-[color-mix(in_srgb,#da552f_20%,var(--panel))]",
 );
 
 type ShareClusterProps = {

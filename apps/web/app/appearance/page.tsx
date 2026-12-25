@@ -92,7 +92,7 @@ export default async function Base({
         <h1 className={`${H1_CLS} text-center text-[var(--foreground)]`}>
           <UltraWord text="Appearance" typeClassName={H1_CLS} intensity={TEXT_ULTRA_INTENSITY} />
         </h1>
-        <p className="text-center text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--muted)] opacity-50">
+        <p className="text-center text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--muted)]">
           Ultra lifts highlights past SDR reference white
         </p>
       </main>

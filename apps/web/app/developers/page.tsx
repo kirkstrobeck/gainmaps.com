@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 const sections = [
   ["CLI", "#cli"],
-  ["Agent Skill", "#agent-skill"],
+  ["Agent skill", "#agent-skill"],
   ["Library", "#library"],
 ];
 

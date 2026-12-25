@@ -10,7 +10,7 @@ import { COMPANIES } from "@/lib/logos/companies";
 export const metadata: Metadata = {
   title: "Logos · Gainmaps",
   description:
-    "Brand logos side by side: the standard SVG next to the same mark encoded as a gain map.",
+    "Brand logos as gain maps, each compared with the same file held to standard range.",
   alternates: { canonical: "/logos" },
   openGraph: pageOpenGraph("/logos"),
 };
@@ -25,8 +25,8 @@ export default function Base() {
             <UltraWord text="Logos" typeClassName="font-display text-5xl font-bold leading-[1.03] tracking-normal sm:text-6xl" intensity={TEXT_ULTRA_INTENSITY} />
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-7 text-[var(--muted)]">
-            {COMPANIES.length} brand logos. Standard SVG beside the same mark encoded as an{" "}
-            <strong className="font-medium text-[var(--foreground)]">Ultra</strong> HDR gain map.
+            {COMPANIES.length} brand logos. Each gain map JPEG is shown held to standard range beside
+            the same file in <strong className="font-medium text-[var(--foreground)]">Ultra</strong> HDR.
             Brand colors reach past SDR white on HDR displays.
           </p>
         </header>

@@ -2,13 +2,13 @@ import { pageOpenGraph } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import {
   ArrowForwardIcon as ArrowRightFilled,
-  LockIcon as LockFilled,
-  PhotoIcon as PicFilled,
-  VerifiedUserIcon as ShieldFilled,
   LayersIcon as LayersFilled,
   SwapHorizIcon as TransferFilled,
 } from "@/components/icons";
+import { HowItWorksReference } from "@/components/how-it-works-reference";
 import { PageChrome } from "@/components/page-chrome";
+import { HOW_IT_WORKS_SECTIONS, PIPELINE_STEPS } from "@/lib/how-it-works";
+import { SECTION_ICON_CLS } from "@/lib/section-icon";
 import { UltraIcon } from "@/components/ultra-icon";
 import { UltraWord } from "@/components/ultra-word";
 import { TEXT_ULTRA_INTENSITY } from "@/lib/text-ultra";
@@ -20,26 +20,6 @@ export const metadata: Metadata = {
   openGraph: pageOpenGraph("/convert/how-it-works"),
 };
 
-const sections = [
-  ["What changes", "#what-changes"],
-  ["Pipeline", "#pipeline"],
-  ["Formats", "#formats"],
-  ["Privacy", "#privacy"],
-  ["Limits", "#limits"],
-];
-
-const PIPELINE_STEPS = [
-  "Files arrive via drag-and-drop or the file picker.",
-  "The page sends each file to /hdr-service-worker.js over a MessageChannel.",
-  "The worker detects format: PNG, JPEG, GIF, HEIC, WebP, AVIF, or any browser-decodable bitmap.",
-  "Pixels are decoded to RGBA and converted to linear light.",
-  "Linear values are scaled by gain intensity, creating synthetic HDR capacity.",
-  "A gain map is computed against a Reinhard-tone-mapped SDR base image.",
-  "The result is encoded as an Ultra HDR JPEG Blob and returned for download.",
-];
-
-const SECTION_ICON_CLS = "flex size-8 shrink-0 items-center justify-center rounded-[calc(var(--radius)-2px)] bg-[color-mix(in_srgb,var(--accent)_10%,var(--panel))] text-[var(--accent)]";
-
 export default function HowItWorksPage() {
   return (
     <main>
@@ -49,7 +29,7 @@ export default function HowItWorksPage() {
         {/* Sidebar TOC */}
         <aside className="lg:sticky lg:top-20 lg:self-start">
           <nav className="ultra-surface grid gap-1 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--panel)] p-2 text-sm">
-            {sections.map(([label, href]) => (
+            {HOW_IT_WORKS_SECTIONS.map(([label, href]) => (
               <a
                 key={href}
                 href={href}
@@ -97,10 +77,9 @@ export default function HowItWorksPage() {
             </div>
             <div className="mt-5 grid gap-4 text-sm leading-7 text-[var(--muted)]">
               <p>
-                The worker rasterizes your photo, builds linear HDR capacity from the SDR pixels using
-                the chosen gain intensity, tone-maps an SDR base, and writes a single gain map image.
-                The output file is larger than the input: it carries both the SDR image and the gain
-                map, but opens normally in any JPEG viewer.
+                The worker keeps your picture as the SDR base, brightens its highlights by the chosen
+                gain, and writes one JPEG that carries both the base and the gain map. It opens
+                normally in any JPEG viewer. Non-JPEG inputs are re-encoded as JPEG.
               </p>
               <p>
                 This is not camera-scene HDR reconstruction. Without original HDR capture data, the
@@ -130,74 +109,7 @@ export default function HowItWorksPage() {
             </ol>
           </section>
 
-          {/* ── Formats ── */}
-          <section id="formats" className="scroll-mt-24 border-b border-[var(--border)] py-10">
-            <div className="flex items-center gap-3">
-              <span className={SECTION_ICON_CLS} aria-hidden>
-                <UltraIcon size={16}><PicFilled /></UltraIcon>
-              </span>
-              <h2 className="font-display text-2xl font-bold tracking-normal">Formats</h2>
-            </div>
-            <div className="mt-5 grid gap-4 text-sm leading-7 text-[var(--muted)]">
-              <p>
-                <span className="font-medium text-[var(--foreground)]">Input:</span>{" "}
-                PNG, JPEG, WebP, AVIF, GIF (first frame only), HEIC when the browser decoder can open
-                it, and SVG including animated SMIL/CSS SVG. Animations are frozen to a keyframe,
-                then encoded.
-              </p>
-              <p>
-                <span className="font-medium text-[var(--foreground)]">Output:</span>{" "}
-                a JPEG-container gain map — JPEG inputs keep their extension; other containers write as{" "}
-                <code className="rounded bg-[var(--panel-strong)] px-1 py-0.5 font-mono text-[var(--foreground)]">*-gainmap.jpg</code>.
-                The file contains both layers and can be opened by any standard JPEG viewer.
-              </p>
-            </div>
-          </section>
-
-          {/* ── Privacy ── */}
-          <section id="privacy" className="scroll-mt-24 border-b border-[var(--border)] py-10">
-            <div className="flex items-center gap-3">
-              <span className={SECTION_ICON_CLS} aria-hidden>
-                <UltraIcon size={16}><ShieldFilled /></UltraIcon>
-              </span>
-              <h2 className="font-display text-2xl font-bold tracking-normal">Privacy</h2>
-            </div>
-            <div className="mt-5 grid gap-4 text-sm leading-7 text-[var(--muted)]">
-              <p>
-                Files never leave the browser for processing. The service worker encodes locally and
-                returns a downloadable blob. No bytes travel to any server. Closing the tab discards
-                all in-memory results.
-              </p>
-              <div
-                className="flex items-start gap-3 rounded-[var(--radius)] border px-4 py-3"
-                style={{
-                  borderColor: "color-mix(in srgb, var(--accent) 22%, var(--border))",
-                  background: "color-mix(in srgb, var(--accent) 6%, var(--panel))",
-                }}
-              >
-                <UltraIcon size={16} className="mt-0.5 shrink-0 text-[var(--accent)]">
-                  <LockFilled />
-                </UltraIcon>
-                <p className="text-[var(--muted)]">
-                  The converter works offline after the first load. There is no backend, no analytics
-                  pipeline, no upload endpoint.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          {/* ── Limits ── */}
-          <section id="limits" className="scroll-mt-24 py-10">
-            <h2 className="font-display text-2xl font-bold tracking-normal">Limits</h2>
-            <div className="mt-5 grid gap-4 text-sm leading-7 text-[var(--muted)]">
-              <p>
-                Very large images may be slow to encode in-browser; the worker is single-threaded per
-                file. Animated GIF only encodes the first frame. HEIC decoding depends on platform
-                support. Gain-map appearance varies by viewer software and display peak luminance:
-                the same file looks different on an iPhone XDR versus an SDR monitor.
-              </p>
-            </div>
-          </section>
+          <HowItWorksReference />
         </article>
       </div>
     </main>

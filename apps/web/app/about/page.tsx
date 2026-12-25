@@ -1,3 +1,4 @@
+import { FORMAT_SENTENCE } from "@/lib/accepted-files";
 import { REPO_URL } from "@/lib/repo";
 import { pageOpenGraph } from "@/lib/page-metadata";
 import type { Metadata } from "next";
@@ -27,15 +28,15 @@ export default function AboutPage() {
             white. On SDR displays the image renders normally; the format is fully backward compatible.
           </p>
           <p>
-            Gainmaps.com demonstrates browser-based conversion. Drop any JPEG, PNG, HEIC, WebP, or
-            AVIF into the{" "}
+            Gainmaps.com demonstrates browser-based conversion. Drop a {FORMAT_SENTENCE} file into
+            the{" "}
             <a href="/convert" className="text-[var(--accent)] underline underline-offset-2">converter</a>.
             Processing runs locally in a service worker — no file leaves your device, no upload, no server.
           </p>
           <p>
             The{" "}
             <code className="rounded bg-[var(--panel-strong)] px-1 py-0.5 font-mono text-[var(--foreground)]">gainmap</code>{" "}
-            CLI batch-encodes images from your terminal. It targets ISO 21496-1 (Ultra HDR JPEG). Install via
+            CLI batch-encodes images from your terminal. It writes Ultra HDR JPEG (Google's gain map format: hdrgm XMP and MPF). Install via
             npm, Homebrew, or curl — see{" "}
             <a href="/developers" className="text-[var(--accent)] underline underline-offset-2">Developer docs</a>.
           </p>

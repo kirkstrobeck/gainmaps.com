@@ -86,9 +86,9 @@ export default async function Base({ params }: Params) {
             <PhotoCredit photo={photo} />
           </div>
           <p className="mt-5 max-w-2xl text-sm leading-6 text-[var(--muted)]">
-            Drag the seam — left of it is the SDR base (dynamic-range-limit: standard), right of it
-            is the same JPEG decoded as an Ultra HDR gain map. Both use the same width-capped JPEGs
-            so resolution and codec match exactly.
+            Drag the seam — left of it is a standard SDR JPEG, right of it is a second file: the
+            same photo with an Ultra HDR gain map added. Both are offered at the same widths, so
+            the resolution matches.
           </p>
         </section>
 

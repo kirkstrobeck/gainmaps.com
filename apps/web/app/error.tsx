@@ -11,7 +11,7 @@ export default function ErrorPage({ reset }: { error: Error; reset: () => void }
       <div className="max-w-md text-center">
         <p className="text-sm font-medium text-[var(--muted)]">Something failed</p>
         <h1 className={H1_CLS}>
-          <UltraWord text="Reload the processor" typeClassName={H1_CLS} intensity={TEXT_ULTRA_INTENSITY} />
+          <UltraWord text="Reload the page" typeClassName={H1_CLS} intensity={TEXT_ULTRA_INTENSITY} />
         </h1>
         <p className="mt-3 text-sm leading-6 text-[var(--muted)]">
           The page shell hit an unexpected rendering error.

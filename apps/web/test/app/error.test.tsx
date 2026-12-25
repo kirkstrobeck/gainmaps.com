@@ -17,7 +17,7 @@ describe("ErrorPage", () => {
     const { container } = render(<ErrorPage error={new Error("test")} reset={() => {}} />);
     const h1 = container.querySelector("h1");
     expect(h1).not.toBeNull();
-    expect(h1?.textContent).toMatch(/reload the processor/i);
+    expect(h1?.textContent).toMatch(/reload the page/i);
   });
 
   it("calls reset when Try again is clicked", () => {

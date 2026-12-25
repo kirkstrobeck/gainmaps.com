@@ -40,14 +40,21 @@ export default function PrivacyPage() {
                 <strong className="text-[var(--foreground)]">site-intensity</strong> — stores your Ultra
                 intensity slider value. Session-like, no expiry set.
               </li>
+              <li>
+                <strong className="text-[var(--foreground)]">ph_…_posthog</strong> — a random
+                identifier set by PostHog, our analytics tool. Also kept in local storage.
+              </li>
             </ul>
           </section>
           <section>
             <h2 className="font-display text-xl font-semibold tracking-normal text-[var(--foreground)]">Analytics</h2>
             <p className="mt-4">
-              PostHog analytics is proxied via{" "}
+              PostHog usage analytics are proxied via{" "}
               <code className="rounded bg-[var(--panel-strong)] px-1 py-0.5 font-mono text-sm text-[var(--foreground)]">/ingest/*</code>{" "}
-              on this domain. No personally identifiable information is collected or sold.
+              on this domain. They record page views, actions such as copying, sharing and
+              downloading, and for conversions the file count, size, type and settings. File names
+              and image contents are never sent. PostHog receives each request with your IP address
+              and browser details. We do not sell this data.
             </p>
           </section>
           <section>

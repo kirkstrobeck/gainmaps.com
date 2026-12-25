@@ -54,7 +54,7 @@ export default async function Base({
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <h2 className="font-display text-3xl font-bold">Convert your image</h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">
-            Drop any photo or logo. We add a gain map layer and return it to you instantly — same file format, no upload, no account, no registration. Completely private, runs in your browser.
+            Drop any photo or logo. We add a gain map layer and return it to you instantly as a JPEG — no upload, no account, no registration. Completely private, runs in your browser.
           </p>
           <div className="mt-6 w-full">
             <HomeDropZone label="INSTANT IN BROWSER" />

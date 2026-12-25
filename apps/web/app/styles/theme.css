@@ -13,6 +13,7 @@
   --inst-bg: #0b0e12;
   --danger: #c0392b;
   --success: #2e7d5a;
+  --product-hunt: #8f370c;
   --radius: 10px;
   --wash-top: color-mix(in srgb, var(--accent) 8%, transparent);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -35,6 +36,7 @@
     --inst-bg: #0b0e12;
     --danger: #e57373;
     --success: #6bcb9a;
+  --product-hunt: #ff8a3d;
     --wash-top: color-mix(in srgb, var(--accent) 12%, transparent);
     --hdr-white: #f4f1ec;
     --hdr-accent: #c4723a;
@@ -57,6 +59,7 @@ html[data-mode="light"] {
   --inst-bg: #0b0e12;
   --danger: #c0392b;
   --success: #2e7d5a;
+  --product-hunt: #8f370c;
   --hdr-white: #ffffff;
   --hdr-accent: #c4723a;
   --checker-a: #e8edf2;
@@ -76,6 +79,7 @@ html[data-mode="dark"] {
   --inst-bg: #0b0e12;
   --danger: #e57373;
   --success: #6bcb9a;
+  --product-hunt: #ff8a3d;
   --hdr-white: #f4f1ec;
   --hdr-accent: #c4723a;
   --checker-a: #1e262f;

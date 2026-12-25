@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
   return {
     title: `${company.name} · Logos · Gainmaps`,
-    description: `The ${company.name} brand mark as a standard SVG and as a gain map.`,
+    description: `The ${company.name} brand mark as a gain map, compared with standard range, with the SVG original.`,
     alternates: { canonical: `/logos/${company.slug}` },
     openGraph: pageOpenGraph(`/logos/${company.slug}`, { url: company.gainmapPath, width: 512, height: 512 }),
   };
