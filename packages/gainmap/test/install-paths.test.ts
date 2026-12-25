@@ -11,6 +11,15 @@ const execFileAsync = promisify(execFile);
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PKG_DIR = join(__dirname, "..");
 
+type Packed = { files: Array<{ path: string }> };
+
+// npm 12 keys `pack --json` by package name; earlier releases print an array.
+async function packedPaths(): Promise<string[]> {
+  const { stdout } = await execFileAsync("npm", ["pack", "--dry-run", "--json"], { cwd: PKG_DIR });
+  const packed = Object.values(JSON.parse(stdout) as Record<string, Packed>);
+  return packed[0]!.files.map((f) => f.path);
+}
+
 describe("install paths", () => {
   const script = readFileSync(join(PKG_DIR, "install.sh"), "utf8");
 
@@ -82,13 +91,7 @@ describe("install paths", () => {
   });
 
   it("npm pack --dry-run includes dist/cli.js", async () => {
-    const { stdout } = await execFileAsync(
-      "npm",
-      ["pack", "--dry-run", "--json"],
-      { cwd: PKG_DIR },
-    );
-    const packed = JSON.parse(stdout) as Array<{ files: Array<{ path: string }> }>;
-    const paths = packed[0]!.files.map((f) => f.path);
+    const paths = await packedPaths();
     assert.ok(
       paths.some((p) => p.includes("dist/cli.js")),
       `pack must include dist/cli.js; got: ${paths.join(", ")}`,
@@ -96,16 +99,10 @@ describe("install paths", () => {
   });
 
   it("npm pack --dry-run includes test/fixtures", async () => {
-    const { stdout } = await execFileAsync(
-      "npm",
-      ["pack", "--dry-run", "--json"],
-      { cwd: PKG_DIR },
-    );
-    const packed = JSON.parse(stdout) as Array<{ files: Array<{ path: string }> }>;
-    const paths = packed[0]!.files.map((f) => f.path);
+    const paths = await packedPaths();
     assert.ok(
       paths.some((p) => p.includes("test/fixtures")),
-      `pack must include test/fixtures; got: ${paths.slice(0, 5).join(", ")}`,
+      `pack must include test/fixtures; got: ${paths.slice(0, 10).join(", ")}`,
     );
   });
 });
