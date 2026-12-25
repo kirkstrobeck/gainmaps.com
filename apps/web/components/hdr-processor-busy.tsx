@@ -22,6 +22,7 @@ export function HdrProcessorBusy({
   selectJob,
   clearJobs,
   addFiles,
+  rejected,
   downloadJob,
   jobs,
 }: {
@@ -43,6 +44,7 @@ export function HdrProcessorBusy({
   selectJob: (job: Job) => void;
   clearJobs: () => void;
   addFiles: (files: FileList | File[], source?: string) => void;
+  rejected?: string[];
   downloadJob: (job: Job, source: string) => void;
   jobs: Job[];
 }) {
@@ -75,6 +77,7 @@ export function HdrProcessorBusy({
           clearJobs={clearJobs}
           dragActive={dragActive}
           addFiles={addFiles}
+          rejected={rejected}
         />
         <HdrDetail
           selectedJob={selectedJob}

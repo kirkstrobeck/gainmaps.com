@@ -5,21 +5,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { HdrEmpty } from "@/components/hdr-empty";
 import { HdrProcessorBusy } from "@/components/hdr-processor-busy";
+import { useAddFiles } from "@/components/use-add-files";
 import { useAutoDownload, useJobCleanup } from "@/components/use-hdr-job-effects";
 import { type WorkerState, useProcessorRegistration } from "@/components/use-processor-registration";
-import {
-  type Job,
-  ACCEPTED_FORMATS,
-  ACCEPTED_EXT_PATTERN,
-  settingsChanged,
-  download,
-} from "@/lib/hdr-job";
-import { DEFAULT_BOOST } from "@/lib/gain-map-encode";
+import { useQueueActions } from "@/components/use-queue-actions";
+import { useWorkerFailure } from "@/components/use-worker-failure";
+import { type Job, settingsChanged, download } from "@/lib/hdr-job";
+import { DEFAULT_BOOST, headroomFromBoost } from "@/lib/gain-map-encode";
 import { createJobUpdateCoalescer } from "@/lib/coalesce-job-updates";
 import { dequeueFiles } from "@/lib/file-queue";
 import { runHdrQueue } from "@/lib/run-hdr-queue";
-import { ANALYTICS_EVENTS, summarizeFiles, summarizeFile, track } from "@/lib/analytics";
-import { headroomFromBoost } from "@/lib/gain-map-encode";
+import { ANALYTICS_EVENTS, summarizeFile, track } from "@/lib/analytics";
 
 export function HdrProcessor() {
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -44,6 +40,7 @@ export function HdrProcessor() {
   const updateJob = coalescer.update;
   const currentSettings = useMemo(() => ({ boost }), [boost]);
   useProcessorRegistration(hasJobs, setWorkerState);
+  useWorkerFailure(workerState, jobs, setJobs);
   const processQueue = useCallback(async () => {
     await runHdrQueue({
       queueRunning, inflightIds, jobsRef,
@@ -64,80 +61,20 @@ export function HdrProcessor() {
   useAutoDownload(jobs, jobsRef, autoDownload, downloaded, downloadJob);
   useJobCleanup(coalescer.cancel, jobsRef);
   useEffect(() => { if (workerState === "ready") void processQueue(); }, [jobs, processQueue, workerState]);
-  const addFiles = useCallback((files: FileList | File[], source = "converter_unknown") => {
-    const allFiles = Array.from(files);
-    const accepted = allFiles.filter((file) =>
-      ACCEPTED_FORMATS.includes(file.type) || ACCEPTED_EXT_PATTERN.test(file.name),
-    );
-    const rejected = allFiles.filter((file) => !accepted.includes(file));
-    if (accepted.length > 0) {
-      track(ANALYTICS_EVENTS.converterFilesAdded, {
-        ...summarizeFiles(accepted),
-        rejected_count: rejected.length,
-        source,
-        boost: currentSettings.boost,
-        headroom: headroomFromBoost(currentSettings.boost),
-        worker_state: workerState,
-      });
-    }
-    if (rejected.length > 0) {
-      track(ANALYTICS_EVENTS.converterFilesRejected, {
-        ...summarizeFiles(rejected),
-        source,
-        worker_state: workerState,
-      });
-    }
-    const next = accepted
-      .map<Job>((file) => ({
-        id: `${file.name}-${file.size}-${file.lastModified}-${crypto.randomUUID()}`,
-        file, sourceUrl: URL.createObjectURL(file),
-        state: "queued", progress: 0, phase: "Queued", settings: currentSettings,
-      }));
-    if (next[0]) setSelectedJobId(next[0].id);
-    setJobs((current) => [...next, ...current]);
-  }, [currentSettings, workerState]);
+  const { addFiles, rejected, clearRejected } = useAddFiles({
+    currentSettings, workerState, setJobs, setSelectedJobId,
+  });
   useEffect(() => {
     const files = dequeueFiles();
     if (files.length > 0) addFiles(files, "home_handoff");
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const queue = useQueueActions({
+    jobsRef, downloaded, currentSettings, selectedJobId, setJobs, setSelectedJobId,
+  });
   const clearJobs = useCallback(() => {
-    track(ANALYTICS_EVENTS.converterQueueCleared, {
-      total_jobs: jobsRef.current.length,
-      completed_jobs: jobsRef.current.filter((job) => job.state === "done").length,
-      failed_jobs: jobsRef.current.filter((job) => job.state === "error").length,
-    });
-    for (const job of jobsRef.current) {
-      URL.revokeObjectURL(job.sourceUrl);
-      /* v8 ignore next */
-      if (job.resultUrl) URL.revokeObjectURL(job.resultUrl);
-    }
-    downloaded.current.clear();
-    setJobs([]);
-    setSelectedJobId(null);
-  }, []);
-  const redoSelected = useCallback(() => {
-    const selected = jobsRef.current.find((job) => job.id === selectedJobId);
-    /* v8 ignore next */
-    if (!selected) return;
-    track(ANALYTICS_EVENTS.converterRedoRequested, {
-      ...summarizeFile(selected.file),
-      boost: currentSettings.boost,
-      headroom: headroomFromBoost(currentSettings.boost),
-      previous_state: selected.state,
-    });
-    const nextSelectedId = `${selected.file.name}-${selected.file.size}-${selected.file.lastModified}-${crypto.randomUUID()}`;
-    setJobs((current) => current.map((job) => {
-      /* v8 ignore next */
-      if (job.id !== selectedJobId) return job;
-      if (job.resultUrl) URL.revokeObjectURL(job.resultUrl);
-      downloaded.current.delete(job.id);
-      return {
-        id: nextSelectedId, file: job.file, sourceUrl: job.sourceUrl,
-        state: "queued", progress: 0, phase: "Queued", settings: currentSettings,
-      };
-    }));
-    setSelectedJobId(nextSelectedId);
-  }, [currentSettings, selectedJobId]);
+    clearRejected();
+    queue.clearJobs();
+  }, [clearRejected, queue]);
   const totals = useMemo(() => ({
     done: jobs.filter((job) => job.state === "done").length,
     running: jobs.filter((job) => job.state === "processing").length,
@@ -177,7 +114,7 @@ export function HdrProcessor() {
     onDrop: (event: DragEvent<HTMLElement>) => { event.preventDefault(); setDragActive(false); addFiles(event.dataTransfer.files, jobsRef.current.length > 0 ? "converter_busy_drop" : "converter_empty_drop"); },
   };
   if (jobs.length === 0) {
-    return <HdrEmpty addFiles={addFiles} dragActive={dragActive} dropHandlers={dropHandlers} />;
+    return <HdrEmpty addFiles={addFiles} rejected={rejected} dragActive={dragActive} dropHandlers={dropHandlers} />;
   }
   return (
     <HdrProcessorBusy
@@ -186,8 +123,8 @@ export function HdrProcessor() {
       autoDownload={autoDownload} setAutoDownload={setAutoDownloadTracked}
       workerState={workerState} totals={totals}
       selectedJob={selectedJob} selectedNeedsRegeneration={selectedNeedsRegeneration}
-      redoSelected={redoSelected} selectJob={selectJob}
-      clearJobs={clearJobs} addFiles={addFiles} downloadJob={downloadJob} jobs={jobs}
+      redoSelected={queue.redoSelected} selectJob={selectJob}
+      clearJobs={clearJobs} addFiles={addFiles} rejected={rejected} downloadJob={downloadJob} jobs={jobs}
     />
   );
 }

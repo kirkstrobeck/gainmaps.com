@@ -3,8 +3,7 @@ import {
   formatBytes,
   formatEta,
   settingsChanged,
-  ACCEPTED_FORMATS,
-  ACCEPTED_EXT_PATTERN,
+  queueSummary,
   type Job,
 } from "@/lib/hdr-job";
 
@@ -103,19 +102,10 @@ describe("settingsChanged", () => {
   });
 });
 
-describe("ACCEPTED_FORMATS", () => {
-  it("includes common image types", () => {
-    expect(ACCEPTED_FORMATS).toContain("image/png");
-    expect(ACCEPTED_FORMATS).toContain("image/jpeg");
-    expect(ACCEPTED_FORMATS).toContain("image/svg+xml");
-    expect(ACCEPTED_FORMATS).toContain("image/webp");
+describe("queueSummary", () => {
+  it("counts finished and failed jobs for the live region", () => {
+    expect(queueSummary([])).toBe("");
+    expect(queueSummary([makeJob({ state: "done" }), makeJob()])).toBe("1 of 2 converted");
+    expect(queueSummary([makeJob({ state: "error" })])).toBe("0 of 1 converted, 1 failed");
   });
-});
-
-describe("ACCEPTED_EXT_PATTERN", () => {
-  it("matches .png files", () => expect(ACCEPTED_EXT_PATTERN.test("photo.png")).toBe(true));
-  it("matches .jpg files", () => expect(ACCEPTED_EXT_PATTERN.test("photo.jpg")).toBe(true));
-  it("matches .svg files", () => expect(ACCEPTED_EXT_PATTERN.test("icon.svg")).toBe(true));
-  it("matches case-insensitively", () => expect(ACCEPTED_EXT_PATTERN.test("PHOTO.PNG")).toBe(true));
-  it("rejects .txt files", () => expect(ACCEPTED_EXT_PATTERN.test("doc.txt")).toBe(false));
 });

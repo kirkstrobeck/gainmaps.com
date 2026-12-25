@@ -2,30 +2,14 @@
 
 import { UploadFileIcon as FileUploadFilled } from "@/components/icons";
 import { useRouter } from "next/navigation";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 
+import { RejectedFilesNotice } from "@/components/rejected-files-notice";
 import { UltraIcon } from "@/components/ultra-icon";
+import { ACCEPT_ATTRIBUTE, FORMAT_LABEL, splitAcceptedFiles, takePickedFiles } from "@/lib/accepted-files";
 import { enqueueFiles } from "@/lib/file-queue";
 import { ANALYTICS_EVENTS, summarizeFiles, track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
-
-export const ACCEPTED_TYPES = [
-  "image/png",
-  "image/jpeg",
-  "image/webp",
-  "image/avif",
-  "image/gif",
-  "image/heic",
-  "image/svg+xml",
-];
-
-export const ACCEPTED_EXT = /\.(png|jpe?g|webp|avif|gif|heic|heif|svg)$/i;
-
-function filterFiles(list: FileList | File[]): File[] {
-  return Array.from(list).filter(
-    (file) => ACCEPTED_TYPES.includes(file.type) || ACCEPTED_EXT.test(file.name),
-  );
-}
 
 interface HomeDropZoneProps {
   label?: string;
@@ -34,12 +18,15 @@ interface HomeDropZoneProps {
 export function HomeDropZone({ label }: HomeDropZoneProps = {}) {
   const router = useRouter();
   const [dragActive, setDragActive] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [rejected, setRejected] = useState<string[]>([]);
 
   const handleFiles = useCallback(
     (files: FileList | File[], source = "home_drop_zone") => {
       const allFiles = Array.from(files);
-      const valid = filterFiles(allFiles);
+      const { accepted: valid, rejected: refused } = splitAcceptedFiles(allFiles);
+      setRejected(refused.map((file) => file.name));
+      // A cancelled picker or an empty drop has nothing to report.
+      if (!allFiles.length) return;
       if (!valid.length) {
         track(ANALYTICS_EVENTS.converterFilesRejected, {
           ...summarizeFiles(allFiles),
@@ -53,7 +40,8 @@ export function HomeDropZone({ label }: HomeDropZoneProps = {}) {
         source,
         destination: "/convert",
       });
-      enqueueFiles(valid);
+      // The converter gets every file so it can name the ones it refused.
+      enqueueFiles(allFiles);
       router.push("/convert");
     },
     [router],
@@ -97,21 +85,20 @@ export function HomeDropZone({ label }: HomeDropZoneProps = {}) {
           {dragActive ? "Release to convert" : "Drop an image"}
         </p>
         <p className="text-[11px] tracking-[0.06em] text-[var(--muted)]">
-          JPEG · PNG · WebP · AVIF · HEIC · SVG
+          {FORMAT_LABEL}
         </p>
       </div>
+
+      <RejectedFilesNotice names={rejected} />
 
       <label className="cursor-pointer rounded-[var(--radius)] bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-foreground)] transition-opacity hover:opacity-90 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--accent)] has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-[var(--background)]">
         Choose files
         <input
-          ref={inputRef}
           className="sr-only"
           type="file"
-          accept=".png,.jpg,.jpeg,.webp,.avif,.gif,.heic,.heif,.svg,image/*"
+          accept={ACCEPT_ATTRIBUTE}
           multiple
-          onChange={(event) =>
-            event.currentTarget.files && handleFiles(event.currentTarget.files, "home_drop_zone_picker")
-          }
+          onChange={(event) => handleFiles(takePickedFiles(event.currentTarget), "home_drop_zone_picker")}
         />
       </label>
     </section>

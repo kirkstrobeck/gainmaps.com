@@ -41,10 +41,12 @@ describe("HdrQueue", () => {
     fireEvent.click(screen.getByRole("button", { name: "Clear queue" }));
     fireEvent.click(screen.getAllByText("Download")[0]!);
     expect(onDownloadJob).toHaveBeenCalledWith(done);
-    fireEvent.keyDown(screen.getAllByTestId("job-row")[1]!, { key: "Enter" });
-    fireEvent.keyDown(screen.getAllByTestId("job-row")[1]!, { key: " " });
-    fireEvent.keyDown(screen.getAllByTestId("job-row")[1]!, { key: "Tab" });
-    fireEvent.click(screen.getAllByTestId("job-row")[1]!);
+    // Rows are plain articles: selecting and downloading are sibling buttons.
+    expect(document.querySelector('[role="button"] button, button button')).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 3 converted, 1 failed");
+    const [selected, other] = screen.getAllByRole("button", { name: "shot.png" });
+    expect(selected).toHaveAttribute("aria-current", "true");
+    fireEvent.click(other ?? selected!);
     expect(onSelectJob).toHaveBeenCalled();
     fireEvent.change(document.querySelector("input[type=file]") as HTMLInputElement, {
       target: { files: [new File(["a"], "b.png", { type: "image/png" })] },

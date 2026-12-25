@@ -7,7 +7,8 @@ vi.mock("@/lib/svg-raster", () => ({
   },
 }));
 
-import { runServiceWorkerJob, WORKER_START_TIMEOUT_MS } from "@/lib/hdr-worker";
+import { runServiceWorkerJob } from "@/lib/run-worker-job";
+import { WORKER_START_TIMEOUT_MS } from "@/lib/worker-watchdog";
 import type { Job } from "@/lib/hdr-job";
 
 type FakePort = {

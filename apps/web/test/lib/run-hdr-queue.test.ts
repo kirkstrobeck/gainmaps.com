@@ -2,9 +2,11 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import type { Job } from "@/lib/hdr-job";
 
 const runJob = vi.fn();
+vi.mock("@/lib/run-worker-job", () => ({
+  runServiceWorkerJob: (...args: unknown[]) => runJob(...args),
+}));
 vi.mock("@/lib/hdr-worker", () => ({
   concurrencyLimit: () => 2,
-  runServiceWorkerJob: (...args: unknown[]) => runJob(...args),
 }));
 
 import { runHdrQueue } from "@/lib/run-hdr-queue";

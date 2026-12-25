@@ -17,6 +17,9 @@ vi.mock("@/lib/analytics", async (importOriginal) => {
 vi.mock("@/lib/hdr-worker", () => ({
   concurrencyLimit: () => 2,
   ensureProcessorRegistration: () => ensure(),
+}));
+
+vi.mock("@/lib/run-worker-job", () => ({
   runServiceWorkerJob: (...args: unknown[]) => runJob(...args),
 }));
 

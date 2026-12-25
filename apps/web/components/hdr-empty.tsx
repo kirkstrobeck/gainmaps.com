@@ -8,12 +8,15 @@ import type { DragEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { InstallSwitcher } from "@/components/install-switcher";
+import { RejectedFilesNotice } from "@/components/rejected-files-notice";
+import { ACCEPT_ATTRIBUTE, FORMAT_LABEL, takePickedFiles } from "@/lib/accepted-files";
 import { UltraWord } from "@/components/ultra-word";
 import { TEXT_ULTRA_INTENSITY } from "@/lib/text-ultra";
 import { cn } from "@/lib/utils";
 
 interface HdrEmptyProps {
   addFiles: (files: FileList | File[], source?: string) => void;
+  rejected?: string[];
   dragActive: boolean;
   dropHandlers: {
     onDragOver: (event: DragEvent<HTMLElement>) => void;
@@ -22,7 +25,7 @@ interface HdrEmptyProps {
   };
 }
 
-export function HdrEmpty({ addFiles, dragActive, dropHandlers }: HdrEmptyProps) {
+export function HdrEmpty({ addFiles, rejected = [], dragActive, dropHandlers }: HdrEmptyProps) {
   return (
     <section
       {...dropHandlers}
@@ -55,6 +58,7 @@ export function HdrEmpty({ addFiles, dragActive, dropHandlers }: HdrEmptyProps) 
                   Processed 100% in your browser by a service worker. Nothing leaves. Compare the output, then download.
                 </p>
               </div>
+              <RejectedFilesNotice names={rejected} />
               <div className="mx-auto flex flex-wrap items-center justify-center gap-3">
                 <Button asChild>
                   <label>
@@ -63,14 +67,14 @@ export function HdrEmpty({ addFiles, dragActive, dropHandlers }: HdrEmptyProps) 
                     <input
                       className="sr-only"
                       type="file"
-                      accept=".png,.jpg,.jpeg,.webp,.avif,.gif,.heic,.heif,.svg,image/*"
+                      accept={ACCEPT_ATTRIBUTE}
                       multiple
-                      onChange={(event) => event.currentTarget.files && addFiles(event.currentTarget.files, "converter_empty_picker")}
+                      onChange={(event) => addFiles(takePickedFiles(event.currentTarget), "converter_empty_picker")}
                     />
                   </label>
                 </Button>
                 <span className="text-[11px] tracking-[0.06em] text-[var(--muted)]">
-                  JPEG · PNG · WebP · AVIF · GIF · HEIC · SVG
+                  {FORMAT_LABEL}
                 </span>
               </div>
             </div>

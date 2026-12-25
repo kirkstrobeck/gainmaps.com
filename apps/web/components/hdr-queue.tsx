@@ -1,21 +1,16 @@
 "use client";
 
 import {
-  ArrowDownwardIcon as ArrowDownFilled,
-  CheckIcon as CheckFilled,
-  DescriptionIcon as FileFilled,
-  UploadFileIcon as FileUploadFilled,
   RefreshIcon as Refresh1Filled,
-  CloseIcon as CloseFilled,
+  UploadFileIcon as FileUploadFilled,
 } from "@/components/icons";
-import type { DragEvent } from "react";
-
+import { HdrQueueRow } from "@/components/hdr-queue-row";
+import { RejectedFilesNotice } from "@/components/rejected-files-notice";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
 import { UltraWord } from "@/components/ultra-word";
+import { ACCEPT_ATTRIBUTE, FORMAT_NAMES, takePickedFiles } from "@/lib/accepted-files";
 import { TEXT_ULTRA_INTENSITY } from "@/lib/text-ultra";
-import { headroomFromBoost } from "@/lib/gain-map-encode";
-import { type Job, formatBytes, formatEta } from "@/lib/hdr-job";
+import { type Job, queueSummary } from "@/lib/hdr-job";
 import { cn } from "@/lib/utils";
 
 interface HdrQueueProps {
@@ -26,6 +21,7 @@ interface HdrQueueProps {
   clearJobs: () => void;
   dragActive: boolean;
   addFiles: (files: FileList | File[], source?: string) => void;
+  rejected?: string[];
 }
 
 export function HdrQueue({
@@ -36,6 +32,7 @@ export function HdrQueue({
   clearJobs,
   dragActive,
   addFiles,
+  rejected = [],
 }: HdrQueueProps) {
   return (
     <div className="ultra-surface order-2 flex min-h-0 max-h-[40dvh] flex-col overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--panel)] shadow-sm lg:order-none lg:max-h-none">
@@ -59,77 +56,27 @@ export function HdrQueue({
         >
           <FileUploadFilled aria-hidden size={22} />
           <span className="text-sm font-medium">Drop more images here</span>
-          <span className="text-xs text-[var(--muted)]">PNG, JPEG, WebP, AVIF, GIF, HEIC, SVG</span>
+          <span className="text-xs text-[var(--muted)]">{FORMAT_NAMES.join(", ")}</span>
           <input
             className="sr-only"
             type="file"
-            accept=".png,.jpg,.jpeg,.webp,.avif,.gif,.heic,.heif,.svg,image/*"
+            accept={ACCEPT_ATTRIBUTE}
             multiple
-            onChange={(event) => event.currentTarget.files && addFiles(event.currentTarget.files, "converter_queue_picker")}
+            onChange={(event) => addFiles(takePickedFiles(event.currentTarget), "converter_queue_picker")}
           />
         </label>
+        <RejectedFilesNotice names={rejected} />
+        <p role="status" className="sr-only">{queueSummary(jobs)}</p>
       </div>
       <div className="min-h-0 flex-1 divide-y divide-[var(--border)] overflow-auto">
         {jobs.map((job) => (
-          <article
+          <HdrQueueRow
             key={job.id}
-            data-testid="job-row"
-            role="button"
-            tabIndex={0}
-            onClick={() => onSelectJob(job)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") onSelectJob(job);
-            }}
-            className={cn(
-              "grid cursor-pointer gap-3 p-3 outline-none transition hover:bg-[var(--panel-strong)] focus:bg-[var(--panel-strong)]",
-              selectedJob?.id === job.id && "bg-[var(--panel-strong)]",
-            )}
-          >
-            <div className="min-w-0">
-              <div className="flex min-w-0 items-center gap-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-[var(--radius)] border border-[var(--border)] bg-[var(--background)]">
-                  {job.state === "done" ? (
-                    <CheckFilled aria-hidden size={18} />
-                  ) : job.state === "error" ? (
-                    <CloseFilled aria-hidden size={18} />
-                  ) : (
-                    <FileFilled aria-hidden size={18} />
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <h3 className="truncate text-sm font-medium">{job.file.name}</h3>
-                  <p className="mt-1 truncate text-xs text-[var(--muted)]">
-                    {job.phase} / {formatBytes(job.file.size)} / ETA {formatEta(job)}
-                  </p>
-                  {job.settings ? (
-                    <p className="mt-1 truncate text-xs text-[var(--muted)]">
-                      Gain {headroomFromBoost(job.settings.boost).toFixed(2)}
-                    </p>
-                  ) : null}
-                </div>
-              </div>
-              <Progress value={job.progress} className="mt-3" />
-              {job.note ? <p className="mt-2 text-xs text-[var(--muted)]">{job.note}</p> : null}
-              {job.error ? <p className="mt-2 text-xs text-[var(--danger)]">{job.error}</p> : null}
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <span className="font-mono text-xs text-[var(--muted)]">
-                {job.state === "done" ? formatBytes(job.bytesOut) : `${Math.round(job.progress)}%`}
-              </span>
-              <Button
-                variant="secondary"
-                className="h-8 px-3"
-                disabled={job.state !== "done"}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  onDownloadJob(job);
-                }}
-              >
-                <ArrowDownFilled aria-hidden size={17} />
-                Download
-              </Button>
-            </div>
-          </article>
+            job={job}
+            selected={selectedJob?.id === job.id}
+            onSelectJob={onSelectJob}
+            onDownloadJob={onDownloadJob}
+          />
         ))}
       </div>
     </div>

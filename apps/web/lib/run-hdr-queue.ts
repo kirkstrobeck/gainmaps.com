@@ -1,5 +1,6 @@
 import type { Job, JobSettings } from "@/lib/hdr-job";
-import { concurrencyLimit, runServiceWorkerJob } from "@/lib/hdr-worker";
+import { concurrencyLimit } from "@/lib/hdr-worker";
+import { runServiceWorkerJob } from "@/lib/run-worker-job";
 
 export async function runHdrQueue(options: {
   queueRunning: { current: boolean };

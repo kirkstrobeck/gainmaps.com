@@ -23,19 +23,6 @@ export interface Job {
   error?: string;
 }
 
-export const ACCEPTED_FORMATS = [
-  "image/png",
-  "image/jpeg",
-  "image/webp",
-  "image/avif",
-  "image/gif",
-  "image/heic",
-  "image/heif",
-  "image/svg+xml",
-];
-
-export const ACCEPTED_EXT_PATTERN = /\.(png|jpe?g|webp|avif|gif|heic|heif|svg)$/i;
-
 export function formatBytes(bytes?: number): string {
   if (!bytes) return "0 KB";
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
@@ -56,6 +43,15 @@ export function formatEta(job: Job): string {
 export function settingsChanged(a?: JobSettings, b?: JobSettings): boolean {
   if (!a || !b) return false;
   return a.boost !== b.boost;
+}
+
+export function queueSummary(jobs: readonly Job[]): string {
+  if (!jobs.length) return "";
+  const done = jobs.filter((job) => job.state === "done").length;
+  const failed = jobs.filter((job) => job.state === "error").length;
+  const summary = `${done} of ${jobs.length} converted`;
+  if (!failed) return summary;
+  return `${summary}, ${failed} failed`;
 }
 
 export function download(job: Job): void {

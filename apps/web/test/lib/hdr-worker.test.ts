@@ -11,8 +11,8 @@ import {
   resolveActiveWorker,
   prepareProcessFile,
   failJob,
-  runServiceWorkerJob,
 } from "@/lib/hdr-worker";
+import { runServiceWorkerJob } from "@/lib/run-worker-job";
 import type { Job } from "@/lib/hdr-job";
 
 function job(overrides: Partial<Job> = {}): Job {
