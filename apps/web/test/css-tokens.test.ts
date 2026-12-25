@@ -3,7 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, it } from "vitest";
 
-const ROOT = "/workspace/apps/web";
+const ROOT = process.cwd();
 const SOURCE = /\.(?:tsx|ts|css)$/;
 const TOKEN = /var\((--[\w-]+)/g;
 const DEFINITION = /(--[\w-]+)\s*:/g;

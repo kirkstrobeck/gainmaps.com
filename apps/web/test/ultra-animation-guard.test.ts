@@ -1,8 +1,9 @@
 import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 import { readFile, glob } from "node:fs/promises";
+import { join } from "node:path";
 
-const ROOT = "/workspace";
+const ROOT = join(process.cwd(), "../..");
 const GLOBALS_CSS = `${ROOT}/apps/web/app/globals.css`;
 const ULTRA_WORD = `${ROOT}/apps/web/components/ultra-word.tsx`;
 const SKILL_MD = `${ROOT}/skills/ultra-text/SKILL.md`;

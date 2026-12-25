@@ -1,8 +1,9 @@
 import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 import { readFile, glob } from "node:fs/promises";
+import { join } from "node:path";
 
-const ROOT = "/workspace";
+const ROOT = join(process.cwd(), "../..");
 
 // Pages that delegate their h1 to a child component which uses UltraWord.
 const DELEGATING = new Set([
