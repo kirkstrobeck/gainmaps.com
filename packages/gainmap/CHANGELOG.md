@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 — 2026-12-25
+## 1.2.0 — unreleased
 
 > **npm global users:** self-update was broken, so `gainmap update` may not have upgraded you. Run `npm install -g gainmap@latest` by hand.
 

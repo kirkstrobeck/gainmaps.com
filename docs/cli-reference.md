@@ -2,6 +2,8 @@
 
 Install and updates: [cli.md](./cli.md).
 
+> These docs describe 1.2.0, which is not published yet. The published 1.1.0 defaults to `--boost 0.5` and lacks the other 1.2.0 changes in the [changelog](../packages/gainmap/CHANGELOG.md).
+
 ## Usage
 
 ```
@@ -59,7 +61,7 @@ Default output: `photo.jpg` → `photo-gain.jpg` next to the input. Non-JPEG inp
 | `--quiet` | Errors only |
 | `--continue` | Keep going after a failed file (exit 1 if any failed) |
 | `-h, --help` | Help |
-| `-V, --version` | Print `gainmap 1.2.0` |
+| `-V, --version` | Print `gainmap 1.1.0` |
 | `--update`, `--self-update` | Upgrade this CLI (or `gainmap update`) |
 | `--auto-update` | If a newer release exists, upgrade then ask you to re-run |
 | `--no-update-check` | Skip the update check |

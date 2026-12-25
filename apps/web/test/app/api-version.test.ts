@@ -7,7 +7,7 @@ describe("GET /api/version", () => {
     expect(res.status).toBe(200);
     const data = await res.json();
     expect(data.name).toBe("gainmap");
-    expect(data.version).toBe("1.2.0");
+    expect(data.version).toBe("1.1.0");
   });
 
   it("includes installCommands with npm, brew, curl", async () => {

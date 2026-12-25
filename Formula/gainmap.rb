@@ -1,9 +1,9 @@
 class Gainmap < Formula
   desc "Convert images to Ultra HDR JPEG gain maps"
   homepage "https://gainmaps.com"
-  url "https://github.com/kirkstrobeck/gainmaps/releases/download/v1.2.0/gainmap-1.2.0.tgz"
-  version "1.2.0"
-  sha256 "19c7cbfedc4d5108e49dd9ac077630304278199c8378be3b5f2cfef34b9f6221"
+  url "https://github.com/kirkstrobeck/gainmaps/releases/download/v1.1.0/gainmap-1.1.0.tgz"
+  version "1.1.0"
+  sha256 "7eeef73322946c01fd0cd472e647758ec21bf57c3e888326d47df8670d43f354"
   license "MIT"
   head "https://github.com/kirkstrobeck/gainmaps.git", branch: "main"
 
