@@ -10,7 +10,7 @@ This package is the `gainmap` CLI (`packages/gainmap`). Issues and pull requests
 
 ```sh
 git clone https://github.com/kirkstrobeck/gainmaps.git
-cd gainmaps.com
+cd gainmaps
 pnpm install
 pnpm --filter gainmap test
 pnpm --filter gainmap build
@@ -50,6 +50,16 @@ A multi-stage Dockerfile (`Dockerfile.e2e`) tests npm global install, curl insta
 ```sh
 docker build -f packages/gainmap/Dockerfile.e2e .
 ```
+
+The final `test-all` stage (from scratch) copies sentinel files from each install stage — it fails if any stage fails. Individual stages:
+
+| Stage | Method |
+| --- | --- |
+| `test-npm` | `npm install -g gainmap-*.tgz` |
+| `test-curl` | `sh install.sh` with local tarball + guards (no-node, unwritable-dir) |
+| `test-brew` | HEAD-style wrapper + `ruby -c Formula/gainmap.rb` |
+
+Each stage runs `e2e/run.sh` which covers --help, --version, all 16 scenarios, and `sha256sum -c checksums.sha256`.
 
 ## Style
 
