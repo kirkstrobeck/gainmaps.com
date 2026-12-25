@@ -8,7 +8,7 @@
  * match what the published CLI delivers to end users.
  */
 import { execFile } from "node:child_process";
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
@@ -17,7 +17,6 @@ import { promisify } from "node:util";
 import sharp from "sharp";
 
 import type { PhotoWidth } from "../../apps/web/lib/photos/widths.ts";
-import { toPlainSdr } from "./plain-sdr.ts";
 
 /** Chosen to keep the committed catalog under 120 MB. */
 const QUALITY: Record<PhotoWidth, number> = { 400: 75, 800: 80, 1280: 82 };
@@ -71,7 +70,7 @@ async function encodeWidth(
   await run(process.execPath, [CLI, "extract-sdr", tmpOut, "-o", tmpSdr, "--force", "--no-update-check"]);
 
   await copyFile(tmpOut, join(outDir, `gainmap-${targetW}.jpg`));
-  await writeFile(join(outDir, `standard-${targetW}.jpg`), toPlainSdr(await readFile(tmpSdr)));
+  await copyFile(tmpSdr, join(outDir, `standard-${targetW}.jpg`));
 }
 
 /**

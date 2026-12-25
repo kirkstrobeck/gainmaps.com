@@ -5,6 +5,7 @@ import { flagBool, flagString, type ParsedArgs } from "#src/args.js";
 import { formatError } from "#src/convert.js";
 import { extractSdrPrimary } from "#src/extract-sdr.js";
 import { assertJpegOutputPath } from "#src/output-path.js";
+import { readStdin } from "#src/stdin.js";
 
 /**
  * Run `gainmap extract-sdr <input> [-o out.jpg] [--force] [--stdout] [--stdin]`.
@@ -31,19 +32,30 @@ async function runExtractSdrUnguarded(parsed: ParsedArgs): Promise<number> {
   }
   const inputBytes = stdin ? await readStdin() : await readFile(input);
   const sdr = extractSdrPrimary(new Uint8Array(inputBytes));
+  if (stdout && flagBool(flags, "dry-run")) {
+    if (!flagBool(flags, "quiet")) process.stderr.write(input + " -> -" + String.fromCharCode(10));
+    return 0;
+  }
   if (stdout) {
     process.stdout.write(sdr);
     return 0;
   }
   const output = flagString(flags, "output") ?? defaultOutputPath(input);
   assertJpegOutputPath(output);
+  const log = (message: string): void => {
+    if (!flagBool(flags, "quiet")) process.stderr.write(message + String.fromCharCode(10));
+  };
+  if (flagBool(flags, "dry-run")) {
+    log(input + " -> " + output);
+    return 0;
+  }
   if (!flagBool(flags, "force") && (await fileExists(output))) {
-    process.stderr.write("skip " + input + " -> " + output + String.fromCharCode(10));
+    log("skip " + input + " -> " + output);
     return 0;
   }
   await mkdir(dirname(output), { recursive: true });
   await writeFile(output, sdr);
-  process.stderr.write(input + " -> " + output + String.fromCharCode(10));
+  log(input + " -> " + output);
   return 0;
 }
 
@@ -62,21 +74,6 @@ async function fileExists(path: string): Promise<boolean> {
   }
 }
 
-async function readStdin(): Promise<Uint8Array> {
-  return new Uint8Array(Buffer.concat(await collect(process.stdin)));
-}
-
-async function collect(stream: AsyncIterable<Buffer>): Promise<Buffer[]> {
-  const iter = stream[Symbol.asyncIterator]();
-  return readNext(iter, []);
-}
-
-async function readNext(iter: AsyncIterator<Buffer>, acc: readonly Buffer[]): Promise<Buffer[]> {
-  const step = await iter.next();
-  if (step.done) return [...acc];
-  return readNext(iter, [...acc, Buffer.from(step.value)]);
-}
-
 function exitCodeForExtract(error: unknown): number {
   const code =
     typeof error === "object" && error != null && "code" in error
@@ -92,4 +89,3 @@ function exitCodeForExtract(error: unknown): number {
 
 /** Exported for coverage of non-coded error paths. */
 export { exitCodeForExtract };
-

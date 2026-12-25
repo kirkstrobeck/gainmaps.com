@@ -3,9 +3,11 @@
  *
  * Ultra HDR appends the gain map as an MPF secondary image after the primary
  * JPEG's EOI. The primary image IS the SDR rendition — same pixels and
- * dimensions the encoder wrote — so slicing the first complete SOI..EOI yields
- * a byte-identical SDR sibling without re-encoding.
+ * dimensions the encoder wrote — so slicing the first complete SOI..EOI and
+ * dropping the gain map metadata yields a plain SDR file without re-encoding.
  */
+
+import { stripGainMapMetadata } from "#src/strip-gain-map.js";
 
 export type ExtractSdrErrorCode = "NO_SOI" | "NO_EOI";
 
@@ -27,7 +29,7 @@ const MARKER_RST0 = 0xd0;
 const MARKER_RST7 = 0xd7;
 
 /**
- * Return the primary JPEG bytes (first complete SOI..EOI) from a gain map JPEG.
+ * Return the primary JPEG (first complete SOI..EOI) without gain map metadata.
  * Walks marker structure; does not use a naive EOI byte search.
  */
 export function extractSdrPrimary(bytes: Uint8Array): Uint8Array {
@@ -35,7 +37,7 @@ export function extractSdrPrimary(bytes: Uint8Array): Uint8Array {
     throw new ExtractSdrError("NO_SOI", "input is not a JPEG (missing SOI)");
   }
   const end = walkMarkersToEoi(bytes, 2);
-  return bytes.subarray(0, end);
+  return stripGainMapMetadata(bytes.subarray(0, end));
 }
 
 function walkMarkersToEoi(bytes: Uint8Array, start: number): number {

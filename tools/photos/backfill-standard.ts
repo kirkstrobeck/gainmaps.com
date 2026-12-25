@@ -9,14 +9,13 @@
  *   npx tsx tools/photos/backfill-standard.ts
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 
 import { PHOTOS, type Photo } from "../../apps/web/lib/photos/catalog.ts";
 import { photoWidths } from "../../apps/web/lib/photos/widths.ts";
-import { toPlainSdr } from "./plain-sdr.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, "../..");
@@ -47,7 +46,7 @@ function extractOne(slug: string, width: number, missing: readonly Missing[]): r
     return [...missing, { slug, width, reason: "extract-sdr failed: " + message }];
   }
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, `standard-${width}.jpg`), toPlainSdr(readFileSync(tmpSdr)));
+  copyFileSync(tmpSdr, join(dir, `standard-${width}.jpg`));
   return missing;
 }
 
