@@ -63,8 +63,7 @@ async function runUnguarded(argv: readonly string[]): Promise<number> {
 async function finishWithNotice(code: number, latest: string | null, autoUpdate: boolean): Promise<number> {
   if (latest == null) return code;
   if (autoUpdate) {
-    const updated = await selfUpdate();
-    process.stderr.write("Updated. Re-run your command." + String.fromCharCode(10));
+    const updated = await selfUpdate({ announce: true });
     if (updated !== 0) return updated;
     return code;
   }

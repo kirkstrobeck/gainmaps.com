@@ -1,16 +1,17 @@
-import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { spawn } from "node:child_process";
 
+import { REPO_URL } from "#src/install-method.js";
 import { isNewer, readPackageVersion } from "#src/version.js";
 
-export const NPM_LATEST_URL = "https://registry.npmjs.org/gainmap/latest";
-export const REPO_URL = "https://github.com/kirkstrobeck/gainmaps";
-export const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+export { detectInstall, REPO_URL } from "#src/install-method.js";
+export type { DetectInstallDeps, InstallMethod } from "#src/install-method.js";
+export { runProcess, selfUpdate, spawnExitCode } from "#src/self-update.js";
+export type { RunCommandFn } from "#src/self-update.js";
 
-export type InstallMethod = "docker" | "brew" | "npm" | "curl" | "dev";
+export const NPM_LATEST_URL = "https://registry.npmjs.org/gainmap/latest";
+export const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
 export type UpdateCheckDeps = {
   readonly fetch?: typeof globalThis.fetch;
@@ -18,12 +19,6 @@ export type UpdateCheckDeps = {
   readonly cacheDir?: string;
   readonly currentVersion?: string;
 };
-
-export type DetectInstallDeps = {
-  readonly hasDockerEnvFile?: boolean;
-};
-
-export type RunCommandFn = (cmd: string, args: readonly string[]) => Promise<number>;
 
 type CacheEntry = {
   readonly version: string;
@@ -34,24 +29,6 @@ export function cacheDirFor(env: NodeJS.ProcessEnv = process.env): string {
   if (env.GAINMAP_CACHE_DIR) return env.GAINMAP_CACHE_DIR;
   if (env.XDG_CACHE_HOME) return join(env.XDG_CACHE_HOME, "gainmap");
   return join(homedir(), ".cache", "gainmap");
-}
-
-export function detectInstall(
-  execPath: string,
-  env: NodeJS.ProcessEnv,
-  deps: DetectInstallDeps = {},
-): InstallMethod {
-  if (env.GAINMAP_IN_DOCKER === "1") return "docker";
-  const dockerEnvFile = deps.hasDockerEnvFile ?? existsSync("/.dockerenv");
-  if (dockerEnvFile) return "docker";
-  if (execPath.includes("/Cellar/gainmap") || execPath.includes("/linuxbrew/")) return "brew";
-  const prefix = env.HOMEBREW_PREFIX;
-  if (prefix && execPath.startsWith(prefix) && execPath.includes("gainmap")) return "brew";
-  if (execPath.includes(".gainmap")) return "curl";
-  const libexec = env.GAINMAP_LIBEXEC;
-  if (libexec && execPath.includes(libexec)) return "curl";
-  if (execPath.includes("node_modules/gainmap") || execPath.includes("node_modules/.bin/gainmap")) return "npm";
-  return "dev";
 }
 
 export function updateNotice(current: string, latest: string): string {
@@ -124,56 +101,5 @@ export async function checkUpdate(deps: UpdateCheckDeps = {}): Promise<string | 
   } catch {
     if (cached != null && isNewer(cached.version, currentVersion)) return cached.version;
     return null;
-  }
-}
-
-export function spawnExitCode(code: number | null): number {
-  if (code == null) return 1;
-  return code;
-}
-
-export function runProcess(cmd: string, args: readonly string[]): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const child = spawn(cmd, [...args], { stdio: "inherit" });
-    child.on("error", reject);
-    child.on("close", (code) => resolve(spawnExitCode(code)));
-  });
-}
-
-export async function selfUpdate(deps: {
-  readonly execPath?: string;
-  readonly env?: NodeJS.ProcessEnv;
-  readonly runCommand?: RunCommandFn;
-  readonly hasDockerEnvFile?: boolean;
-  readonly write?: (message: string) => void;
-} = {}): Promise<number> {
-  const write = deps.write ?? writeStderr;
-  const execPath = deps.execPath ?? (process.argv[1] ?? "");
-  const env = deps.env ?? process.env;
-  const method = detectInstall(execPath, env, { hasDockerEnvFile: deps.hasDockerEnvFile });
-  if (method === "docker") {
-    write("This Docker image cannot self-update. Rebuild:");
-    write("docker build -t gainmap packages/gainmap");
-    write("docker run --rm -v " + String.fromCharCode(34, 36) + "PWD:/work" + String.fromCharCode(34) + " gainmap --help");
-    return 0;
-  }
-  if (method === "dev") {
-    write("Updating from source:");
-    write("git pull && pnpm install && pnpm --filter gainmap build");
-    write(REPO_URL);
-    return 0;
-  }
-  const runCommand = deps.runCommand ?? runProcess;
-  try {
-    if (method === "brew") return await runCommand("brew", ["upgrade", "gainmap"]);
-    if (method === "curl") return await runCommand("sh", ["-c", "curl -fsSL https://gainmaps.com/install.sh | sh"]);
-    return await runCommand("npm", ["install", "-g", "gainmap@latest"]);
-  } catch (error) {
-    if (error instanceof Error) {
-      write("error: " + error.message);
-      return 1;
-    }
-    write("error: " + String(error));
-    return 1;
   }
 }
