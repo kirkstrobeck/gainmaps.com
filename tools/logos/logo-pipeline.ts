@@ -1,20 +1,21 @@
 // Gainmaps by Kirk Strobeck – https://gainmaps.com
 
 /**
- * Low-level shared primitives for the logo pipeline: fetch/retry, rasterize,
- * and small array helpers.
+ * Low-level shared primitives for the logo pipeline: fetch and rasterize.
  *
  * `tools/logos/build-logos.ts` (full-tree rebuild) and
  * `tools/logos/backfill-logo-assets.ts` (targeted per-slug backfill) both
  * need this path — resolution lives alongside it in ./logo-resolve.ts, and
- * SVG post-processing in ./logo-svg-normalize.ts, split out to keep each file
- * under this repo's 200-line limit.
+ * SVG post-processing in ./logo-svg-normalize.ts.
  */
 import sharp from "sharp";
+import { MAX_RETRIES, RETRY_STATUSES, retryDelay, sleep } from "../shared/async.ts";
 import { svgSourceProblem } from "./svg-source.ts";
 
-/** Wikimedia asks automated clients to identify themselves with a contact. */
-export const USER_AGENT = "gainmaps-logo-pipeline/1.0 (https://gainmaps.com; kirk@strobeck.com)";
+export { chunk, errorMessage, mapChunked, retryDelay, sleep, MAX_RETRIES, RETRY_STATUSES } from "../shared/async.ts";
+
+/** Wikimedia asks automated clients to identify themselves with a contact URL. */
+export const USER_AGENT = "gainmaps-logos/1.0 (https://gainmaps.com)";
 export const CANVAS = 1024;
 /**
  * The mark fills the canvas. Breathing room is the tile's job in CSS, and the
@@ -25,14 +26,6 @@ export const LOGO_BOX = CANVAS;
 export const BOOST = 1.0;
 export const MAX_SVG_BYTES = 3 * 1024 * 1024;
 export const FETCH_CONCURRENCY = 4;
-/**
- * en.wikipedia's Special:FilePath is served by the app servers, not the image
- * CDN, and it throttles a run this size with a 429 partway through. Backing off
- * and retrying costs a few seconds; not retrying costs the logo.
- */
-export const RETRY_STATUSES = new Set([429, 503]);
-export const MAX_RETRIES = 5;
-export const RETRY_BASE_MS = 2000;
 
 export type DownloadedSvg = {
   readonly bytes: Buffer;
@@ -56,19 +49,13 @@ export async function rasterizeUnchecked(svg: Buffer): Promise<Uint8Array> {
     .toBuffer();
 
   const { data } = await sharp({
-    create: {
-      width: CANVAS,
-      height: CANVAS,
-      channels: 4,
-      background: { r: 0, g: 0, b: 0, alpha: 0 },
-    },
+    create: { width: CANVAS, height: CANVAS, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
   })
     .composite([{ input: logo, gravity: "centre" }])
     .raw()
     .toBuffer({ resolveWithObject: true });
 
-  const pixels = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-  return pixels;
+  return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
 }
 
 export async function rasterize(svg: Buffer): Promise<Uint8Array> {
@@ -117,37 +104,4 @@ export async function downloadSvgDetailed(url: string, attempt = 0): Promise<Dow
 
 export async function downloadSvg(url: string): Promise<Buffer> {
   return (await downloadSvgDetailed(url)).bytes;
-}
-
-/** Honour Retry-After when the server sends one, exponential backoff otherwise. */
-export function retryDelay(response: Response, attempt: number): number {
-  const header = Number(response.headers.get("retry-after"));
-  if (Number.isFinite(header) && header > 0) return Math.min(header, 60) * 1000;
-  return RETRY_BASE_MS * 2 ** attempt;
-}
-
-export function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-export function chunk<T>(items: readonly T[], size: number): readonly (readonly T[])[] {
-  return Array.from({ length: Math.ceil(items.length / size) }, (_, index) =>
-    items.slice(index * size, index * size + size),
-  );
-}
-
-/** Sequential over chunks, parallel within one — polite to the upstream APIs. */
-export async function mapChunked<T, R>(
-  items: readonly T[],
-  size: number,
-  fn: (item: T) => Promise<R>,
-): Promise<readonly R[]> {
-  return chunk(items, size).reduce<Promise<readonly R[]>>(
-    async (previous, group) => [...(await previous), ...(await Promise.all(group.map(fn)))],
-    Promise.resolve([]),
-  );
-}
-
-export function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }
