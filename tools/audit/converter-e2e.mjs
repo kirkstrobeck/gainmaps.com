@@ -29,6 +29,7 @@ async function describe(path) {
 
 const browser = await launch();
 const page = await browser.newPage({ acceptDownloads: true });
+await page.addInitScript(() => localStorage.setItem("display-check-dismissed", "1"));
 const errors = [];
 page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
 page.on("pageerror", (error) => errors.push(error.message));

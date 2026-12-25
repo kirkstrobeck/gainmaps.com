@@ -93,7 +93,7 @@ export default async function Base({ params }: Params) {
         </section>
 
         {/* File facts */}
-        <dl className="mt-8 grid gap-px overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--border)] text-sm sm:grid-cols-2">
+        <dl className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--border)] text-sm sm:grid-cols-2">
           <Fact label="Gain map" value={photoGainmapSrc(photo)} href={photoGainmapSrc(photo)} />
           <Fact label="Unsplash original" value={photo.photoUrl} href={photo.photoUrl} />
         </dl>

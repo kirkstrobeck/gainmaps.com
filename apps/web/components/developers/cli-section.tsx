@@ -58,7 +58,7 @@ export function DevelopersCLISection() {
       </div>
 
       <h3 className="mt-8 font-display text-lg font-semibold tracking-normal">Installation</h3>
-      <div className="mt-3 grid gap-3">
+      <div className="mt-3 grid grid-cols-1 gap-3">
         {[
           { label: "npm", cmd: "npm install -g gainmap" },
           { label: "Homebrew", cmd: "brew install kirkstrobeck/tap/gainmap" },
@@ -122,7 +122,7 @@ export function DevelopersCLISection() {
       </div>
 
       <h3 className="mt-8 font-display text-lg font-semibold tracking-normal">Examples</h3>
-      <div className="mt-3 grid gap-2">
+      <div className="mt-3 grid grid-cols-1 gap-2">
         {CLI_EXAMPLES.map(([label, cmd]) => (
           <div
             key={label}

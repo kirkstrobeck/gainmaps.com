@@ -75,7 +75,7 @@ export function DevelopersAPISection() {
           as a <code className={CODE_CLS}>Uint8Array</code>.
         </p>
         <div className="mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--panel)] px-4 py-3 flex items-start justify-between gap-2">
-          <code className="block font-mono text-sm text-[var(--foreground)] whitespace-pre">{SIGNATURE}</code>
+          <code className="block min-w-0 overflow-x-auto font-mono text-sm text-[var(--foreground)] whitespace-pre">{SIGNATURE}</code>
           <CopyButton text={SIGNATURE} />
         </div>
       </div>
@@ -110,7 +110,7 @@ export function DevelopersAPISection() {
 
       <h3 className="mt-8 font-display text-lg font-semibold tracking-normal">TypeScript example</h3>
       <div className="mt-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--panel)] px-4 py-4 flex items-start justify-between gap-2">
-        <code className="block font-mono text-sm text-[var(--foreground)] whitespace-pre">{TS_EXAMPLE}</code>
+        <code className="block min-w-0 overflow-x-auto font-mono text-sm text-[var(--foreground)] whitespace-pre">{TS_EXAMPLE}</code>
         <CopyButton text={TS_EXAMPLE} />
       </div>
     </section>

@@ -4,11 +4,11 @@ import type { Photo } from "@/lib/photos/catalog";
 
 export function Fact({ label, value, href }: { label: string; value: string; href: string }) {
   return (
-    <div className="bg-[var(--panel)] px-4 py-3">
+    <div className="min-w-0 bg-[var(--panel)] px-4 py-3">
       <dt className="text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--muted)]">
         {label}
       </dt>
-      <dd className="mt-1 truncate font-mono text-[12px]">
+      <dd className="mt-1 break-all font-mono text-[12px]">
         <a
           className="transition hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)]"
           href={href}

@@ -24,7 +24,7 @@ export default function HowItWorksPage() {
   return (
     <main>
       <PageChrome />
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 pb-24 pt-10 sm:px-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:px-8">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 pb-24 pt-10 sm:px-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:px-8">
 
         {/* Sidebar TOC */}
         <aside className="lg:sticky lg:top-20 lg:self-start">
