@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { HeroPhotoRotator } from "@/components/hero-photo-rotator";
@@ -12,7 +12,8 @@ import {
 } from "@/test/helpers/hero-photo-rotator-mocks";
 
 vi.mock("@/components/seam-compare", () => ({
-  SeamComparePhoto: ({ photo }: { photo: { slug: string } }) => <div data-testid="seam-photo">{photo.slug}</div>,
+  // eslint-disable-next-line @next/next/no-img-element -- stands in for the raw gain map <img>
+  SeamComparePhoto: ({ photo }: { photo: { slug: string } }) => <div data-testid="seam-photo">{photo.slug}<img alt="standard" src={`/${photo.slug}.jpg`} /></div>,
 }));
 
 vi.mock("@/components/photo-pair", () => ({
@@ -22,24 +23,27 @@ vi.mock("@/components/photo-pair", () => ({
 describe("HeroPhotoRotator", () => {
   beforeEach(() => {
     imageCountRef.count = 0;
+    imageCountRef.failing = [];
     observerCallbackRef.callback = null;
     vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
     vi.stubGlobal("Image", MockImage);
     vi.stubGlobal("requestAnimationFrame", vi.fn(() => 1));
     vi.stubGlobal("cancelAnimationFrame", vi.fn());
     stubMotion(false);
+    // jsdom reports unfetched images as complete, which would read as a failure.
+    vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(false);
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
-  it("renders a no-number SVG circle loading bar", () => {
+  it("renders a straight progress bar rather than a spinner-like ring", () => {
     render(<HeroPhotoRotator initialPhoto={PHOTOS[0]!} photos={PHOTOS.slice(0, 3)} />);
-    const ring = screen.getByLabelText("Photo rotation progress");
-    expect(ring.tagName.toLowerCase()).toBe("svg");
-    expect(ring).toHaveTextContent("");
-    expect(ring.querySelectorAll("circle")).toHaveLength(2);
+    const bar = screen.getByLabelText("Photo rotation progress");
+    expect(bar).toHaveTextContent("");
+    expect(bar.querySelector("svg")).toBeNull();
   });
 
   it("does not preload the next photo until the photo area enters the viewport", () => {
@@ -63,6 +67,47 @@ describe("HeroPhotoRotator", () => {
 
     expect(screen.queryByLabelText("Photo rotation progress")).toBeNull();
     expect(imageCountRef.count).toBe(0);
+  });
+
+  async function enterViewport() {
+    await act(async () => {
+      observerCallbackRef.callback?.([{ isIntersecting: true } as IntersectionObserverEntry]);
+      for (let i = 0; i < 10; i += 1) await Promise.resolve();
+    });
+  }
+
+  it("replaces a photo that failed before hydration", async () => {
+    vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
+    vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(0);
+    render(<HeroPhotoRotator initialPhoto={PHOTOS[0]!} photos={PHOTOS.slice(0, 3)} />);
+    await enterViewport();
+    expect(screen.getByTestId("seam-photo")).toHaveTextContent(PHOTOS[1]!.slug);
+  });
+
+  it("replaces a photo whose image errors, even under reduced motion", async () => {
+    stubMotion(true);
+    render(<HeroPhotoRotator initialPhoto={PHOTOS[0]!} photos={PHOTOS.slice(0, 3)} />);
+    fireEvent.error(screen.getByRole("img", { name: "standard" }));
+    await enterViewport();
+    expect(screen.getByTestId("seam-photo")).toHaveTextContent(PHOTOS[1]!.slug);
+  });
+
+  it("skips a photo that fails to preload and moves to the next one", async () => {
+    imageCountRef.failing = [PHOTOS[1]!.slug];
+    render(<HeroPhotoRotator initialPhoto={PHOTOS[0]!} photos={PHOTOS.slice(0, 3)} />);
+    await enterViewport();
+    await enterViewport();
+    expect(imageCountRef.count).toBe(4);
+    expect(screen.getByLabelText("Photo rotation progress")).toBeInTheDocument();
+  });
+
+  it("stops rotation only when no other photo loads", async () => {
+    imageCountRef.failing = [PHOTOS[1]!.slug, PHOTOS[2]!.slug];
+    render(<HeroPhotoRotator initialPhoto={PHOTOS[0]!} photos={PHOTOS.slice(0, 3)} />);
+    await enterViewport();
+    await enterViewport();
+    expect(screen.queryByLabelText("Photo rotation progress")).toBeNull();
+    expect(screen.getByTestId("seam-photo")).toHaveTextContent(PHOTOS[0]!.slug);
   });
 
   it("falls back to the legacy addListener/removeListener API when addEventListener is unavailable", () => {

@@ -1,22 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { PhotoCredit } from "@/components/photo-pair";
+import { RotationProgress } from "@/components/rotation-progress";
 import { SeamComparePhoto } from "@/components/seam-compare";
-import {
-  PHOTO_HERO_SIZES,
-  photoGainmapSrc,
-  photoGainmapSrcset,
-  photoStandardSrc,
-  photoStandardSrcset,
-  type Photo,
-} from "@/lib/photos/catalog";
+import { PHOTO_HERO_SIZES, type Photo } from "@/lib/photos/catalog";
+import { preloadPhoto } from "@/lib/preload-photo";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 const ROTATION_MS = 7000;
-const RING_RADIUS = 14;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 type Props = {
   initialPhoto: Photo;
@@ -28,72 +21,41 @@ type Props = {
 };
 
 function uniquePhotos(photos: readonly Photo[]): Photo[] {
-  const seen = new Set<string>();
-  return photos.filter((photo) => {
-    if (seen.has(photo.slug)) return false;
-    seen.add(photo.slug);
-    return true;
-  });
+  return [...new Map(photos.map((photo) => [photo.slug, photo])).values()];
 }
 
-function preloadImage(src: string, srcSet: string, sizes: string): Promise<void> {
-  // Only called from a client effect, which never runs server-side — window always exists here.
-  return new Promise((resolve) => {
-    const img = new Image();
-    let settled = false;
-    const finish = () => {
-      if (settled) return;
-      settled = true;
-      resolve();
-    };
-
-    img.onload = finish;
-    img.onerror = finish;
-    img.decoding = "async";
-    img.srcset = srcSet;
-    img.sizes = sizes;
-    img.src = src;
-
-    if (typeof img.decode === "function") {
-      void img.decode().then(finish, finish);
-    }
-    if (img.complete) finish();
-  });
+/** True for an image that already failed, e.g. before hydration attached handlers. */
+function isBroken(img: HTMLImageElement): boolean {
+  return img.hasAttribute("src") && img.complete && img.naturalWidth === 0;
 }
 
-function preloadPhoto(photo: Photo, sizes: string): Promise<void> {
-  return Promise.all([
-    preloadImage(photoStandardSrc(photo, 1280), photoStandardSrcset(photo), sizes),
-    preloadImage(photoGainmapSrc(photo, 1280), photoGainmapSrcset(photo), sizes),
-  ]).then(() => undefined);
-}
-
-export function HeroPhotoRotator({
-  initialPhoto,
-  photos,
-  className,
-  photoClassName,
-  priority = false,
-  sizes = PHOTO_HERO_SIZES,
-}: Props) {
+export function HeroPhotoRotator({ initialPhoto, photos, className, photoClassName, priority = false, sizes = PHOTO_HERO_SIZES }: Props) {
   // Always attached to the root <div> before effects run — never null in an effect.
   const rootRef = useRef<HTMLDivElement>(null!);
   const readySlugRef = useRef<string | null>(null);
-  const ringRef = useRef<SVGCircleElement>(null);
+  const fillRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
   const candidates = useMemo(() => uniquePhotos([initialPhoto].concat(photos ?? [])), [initialPhoto, photos]);
   const [index, setIndex] = useState(0);
   const [inViewport, setInViewport] = useState(false);
   const [readySlug, setReadySlug] = useState<string | null>(null);
+  const [failed, setFailed] = useState<ReadonlySet<string>>(new Set());
 
   const currentPhoto = candidates[index] ?? initialPhoto;
-  const nextIndex = candidates.length > 1 ? (index + 1) % candidates.length : index;
+  const nextIndex = candidates
+    .map((_, offset) => (index + 1 + offset) % candidates.length)
+    .find((i) => candidates[i]!.slug !== currentPhoto.slug && !failed.has(candidates[i]!.slug)) ?? -1;
   const nextPhoto = candidates[nextIndex] ?? null;
-  const running = inViewport && !reducedMotion && candidates.length > 1 && nextPhoto != null;
+  const currentFailed = failed.has(currentPhoto.slug);
+  // A broken photo is replaced even under reduced motion: that is repair, not animation.
+  const loadingNext = inViewport && nextPhoto != null && (!reducedMotion || currentFailed);
+  const running = loadingNext && !reducedMotion;
+
+  const markFailed = useCallback((slug: string) => setFailed((slugs) => new Set(slugs).add(slug)), []);
 
   useEffect(() => {
     setIndex(0);
-    ringRef.current?.setAttribute("stroke-dashoffset", String(RING_CIRCUMFERENCE));
+    setFailed(new Set());
   }, [initialPhoto.slug]);
 
   useEffect(() => {
@@ -102,6 +64,7 @@ export function HeroPhotoRotator({
 
   useEffect(() => {
     const node = rootRef.current;
+    if (Array.from(node.querySelectorAll("img")).some(isBroken)) markFailed(initialPhoto.slug);
     if (typeof IntersectionObserver === "undefined") {
       setInViewport(true);
       return;
@@ -112,36 +75,41 @@ export function HeroPhotoRotator({
     }, { threshold: 0.2 });
     observer.observe(node);
     return () => observer.disconnect();
+    // Mount only: later photos report failures through onErrorCapture.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     setReadySlug(null);
-    if (!running || !nextPhoto) return;
+    if (!loadingNext || !nextPhoto) return;
 
     let cancelled = false;
-    void preloadPhoto(nextPhoto, sizes).then(() => {
-      if (!cancelled) setReadySlug(nextPhoto.slug);
+    void preloadPhoto(nextPhoto, sizes).then((loaded) => {
+      if (cancelled) return;
+      if (!loaded) markFailed(nextPhoto.slug);
+      if (loaded) setReadySlug(nextPhoto.slug);
     });
 
     return () => {
       cancelled = true;
     };
-  }, [nextPhoto, running, sizes]);
+  }, [nextPhoto, loadingNext, sizes, markFailed]);
 
   useEffect(() => {
-    if (!running || !nextPhoto) {
-      ringRef.current?.setAttribute("stroke-dashoffset", String(RING_CIRCUMFERENCE));
-      return;
-    }
+    if (currentFailed && nextPhoto && readySlug === nextPhoto.slug) setIndex(nextIndex);
+  }, [currentFailed, nextPhoto, nextIndex, readySlug]);
+
+  useEffect(() => {
+    if (!running || !nextPhoto) return;
 
     let frame = 0;
     let start = 0;
     const tick = (now: number) => {
       if (start === 0) start = now;
-      const nextProgress = Math.min(1, (now - start) / ROTATION_MS);
-      ringRef.current?.setAttribute("stroke-dashoffset", String(RING_CIRCUMFERENCE * (1 - nextProgress)));
+      const progress = Math.min(1, (now - start) / ROTATION_MS);
+      fillRef.current?.style.setProperty("transform", `scaleX(${progress})`);
 
-      if (nextProgress >= 1 && readySlugRef.current === nextPhoto.slug) {
+      if (progress >= 1 && readySlugRef.current === nextPhoto.slug) {
         setIndex(nextIndex);
         return;
       }
@@ -154,34 +122,10 @@ export function HeroPhotoRotator({
   }, [running, nextPhoto, nextIndex]);
 
   return (
-    <div ref={rootRef} className={className}>
+    <div ref={rootRef} className={className} onErrorCapture={() => markFailed(currentPhoto.slug)}>
       <div className="relative">
-        <SeamComparePhoto
-          photo={currentPhoto}
-          width="100%"
-          className={photoClassName}
-          priority={priority}
-          sizes={sizes}
-        />
-        {candidates.length > 1 && !reducedMotion ? (
-          <div className="pointer-events-none absolute right-3 top-3 flex size-9 items-center justify-center rounded-full border border-white/20 bg-black/55 shadow-[0_1px_8px_rgba(0,0,0,0.24)] backdrop-blur-sm">
-            <svg aria-label="Photo rotation progress" className="size-6" viewBox="0 0 36 36" fill="none">
-              <circle cx="18" cy="18" r={RING_RADIUS} stroke="rgba(255,255,255,0.28)" strokeWidth="3" />
-              <circle
-                ref={ringRef}
-                cx="18"
-                cy="18"
-                r={RING_RADIUS}
-                stroke="var(--accent)"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeDasharray={RING_CIRCUMFERENCE}
-                strokeDashoffset={RING_CIRCUMFERENCE}
-                transform="rotate(-90 18 18)"
-              />
-            </svg>
-          </div>
-        ) : null}
+        <SeamComparePhoto photo={currentPhoto} width="100%" className={photoClassName} priority={priority} sizes={sizes} />
+        {nextPhoto && !reducedMotion ? <RotationProgress fillRef={fillRef} /> : null}
       </div>
       <PhotoCredit photo={currentPhoto} />
     </div>

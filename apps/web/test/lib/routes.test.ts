@@ -87,7 +87,7 @@ function pageFileFor(
 }
 
 function navHrefs(): string[] {
-  const source = readFileSync(join(WEB_ROOT, "components/site-nav.tsx"), "utf8");
+  const source = readFileSync(join(WEB_ROOT, "lib/nav-links.ts"), "utf8");
   const block = /const LINKS = \[([\s\S]*?)\] as const/.exec(source)?.[1] ?? "";
   return [...block.matchAll(/href:\s*"([^"]+)"/g)].map((match) => match[1]!);
 }

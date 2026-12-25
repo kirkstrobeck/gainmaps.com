@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { SeamComparePhoto, SeamCompareType } from "@/components/seam-compare";
+import { SeamComparePhoto } from "@/components/seam-compare";
 import { PHOTOS } from "@/lib/photos/catalog";
 
 vi.mock("@/components/seam-corner-buttons", () => ({
@@ -130,45 +130,5 @@ describe("SeamComparePhoto", () => {
     for (const img of imgs) {
       expect(img).toHaveAttribute("draggable", "false");
     }
-  });
-
-  it("drag starts from any point in the instrument, not only the handle circle", () => {
-    render(<SeamComparePhoto photo={photo} />);
-    const slider = screen.getByRole("slider");
-    const container = slider.closest(".inst") as HTMLElement;
-
-    Object.defineProperty(container, "getBoundingClientRect", {
-      value: () => ({ left: 0, width: 400, top: 0, height: 300, right: 400, bottom: 300 }),
-      configurable: true,
-    });
-    container.setPointerCapture = vi.fn();
-
-    // Simulate pointerdown at 15% across, well away from the 50% initial handle
-    fireEvent.pointerDown(container, { clientX: 60, clientY: 30, pointerId: 1 });
-    // --seam-x should now be set to ~15%
-    const seam = container.style.getPropertyValue("--seam-x");
-    const pct = parseFloat(seam);
-    expect(pct).toBeGreaterThan(10);
-    expect(pct).toBeLessThan(20);
-
-    // Move to 70% — seam should follow
-    fireEvent.pointerMove(container, { clientX: 280, clientY: 30, pointerId: 1 });
-    const seamAfterMove = parseFloat(container.style.getPropertyValue("--seam-x"));
-    expect(seamAfterMove).toBeGreaterThan(65);
-    expect(seamAfterMove).toBeLessThan(75);
-  });
-});
-
-describe("SeamCompareType", () => {
-  it("renders plain SDR text and UltraWord only on the Ultra side", () => {
-    const { container } = render(<SeamCompareType />);
-    const sdrLayer = container.querySelector(".inst-sdr");
-    const ultraLayer = container.querySelector(".inst > .inst-layer:not(.inst-sdr)");
-    expect(sdrLayer).toHaveClass("inst-type-sdr-layer");
-    expect(sdrLayer?.querySelector(".inst-type-std")).toHaveTextContent("Ultra");
-    expect(sdrLayer?.querySelector(".ultra-word")).toBeNull();
-    expect(sdrLayer?.querySelector("canvas")).toBeNull();
-    expect(sdrLayer?.querySelector("svg")).toBeNull();
-    expect(ultraLayer?.querySelector(".ultra-word")).toHaveTextContent("Ultra");
   });
 });

@@ -7,7 +7,7 @@ import { vi } from "vitest";
 export type ObserverCallback = (entries: IntersectionObserverEntry[]) => void;
 
 export const observerCallbackRef: { callback: ObserverCallback | null } = { callback: null };
-export const imageCountRef: { count: number } = { count: 0 };
+export const imageCountRef: { count: number; failing: string[] } = { count: 0, failing: [] };
 
 export class MockIntersectionObserver {
   constructor(callback: ObserverCallback) {
@@ -25,6 +25,9 @@ export class MockImage {
   sizes = "";
   src = "";
   srcset = "";
+  get naturalWidth(): number {
+    return imageCountRef.failing.some((slug) => this.src.includes(slug)) ? 0 : 100;
+  }
   decode = vi.fn(() => Promise.resolve());
   constructor() {
     imageCountRef.count += 1;

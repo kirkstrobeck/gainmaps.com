@@ -2,6 +2,7 @@
 @import "./styles/theme.css";
 @import "./styles/foundation.css";
 @import "./styles/instrument.css";
+@import "./styles/instrument-controls.css";
 @import "./styles/media.css";
 @import "./styles/appearance.css";
 @import "./styles/ultra.css";

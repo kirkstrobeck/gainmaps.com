@@ -93,6 +93,7 @@ export function SeamCompareType({
       height={height}
       className={className}
       sdrLayerClassName="inst-type-sdr-layer"
+      showCorners={false}
       sdr={<span className={`${typeClassName} inst-type-std`}>Ultra</span>}
       ultra={
         <UltraWord

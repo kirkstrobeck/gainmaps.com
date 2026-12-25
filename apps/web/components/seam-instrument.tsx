@@ -10,11 +10,12 @@ export type InstrumentProps = {
   className?: string;
   sdrLayerClassName?: string;
   ultraLayerClassName?: string;
+  showCorners?: boolean;
   sdr: React.ReactNode;
   ultra: React.ReactNode;
 };
 
-export function SeamInstrument({ width, height, className, sdrLayerClassName, ultraLayerClassName, sdr, ultra }: InstrumentProps) {
+export function SeamInstrument({ width, height, className, sdrLayerClassName, ultraLayerClassName, showCorners = true, sdr, ultra }: InstrumentProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<HTMLButtonElement>(null);
   const dragging = useRef(false);
@@ -97,7 +98,7 @@ export function SeamInstrument({ width, height, className, sdrLayerClassName, ul
         <ChevronLeftIcon size={10} color="rgba(244,241,236,0.8)" aria-hidden />
         <ChevronRightIcon size={10} color="rgba(244,241,236,0.8)" aria-hidden />
       </button>
-      <SeamCornerButtons seamSide={seamSide} snapTo={snapTo} />
+      {showCorners ? <SeamCornerButtons seamSide={seamSide} snapTo={snapTo} /> : null}
     </div>
   );
 }
