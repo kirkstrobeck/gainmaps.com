@@ -18,7 +18,7 @@
     "e2e": "playwright test smoke.spec.ts --browser chromium --reporter line",
     "fps": "tsx ../../tools/fps/measure.ts",
     "fps:assert": "tsx ../../tools/fps/assert.ts",
-    "test": "flock -w 1800 /workspace/apps/web/.vitest.lock env NODE_OPTIONS=--max-old-space-size=10240 vitest run --coverage"
+    "test": "flock -w 1800 .vitest.lock env NODE_OPTIONS=--max-old-space-size=10240 vitest run --coverage"
   },
   "dependencies": {
     "@radix-ui/react-label": "^2.1.7",
