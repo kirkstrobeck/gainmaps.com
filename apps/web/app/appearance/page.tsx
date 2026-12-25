@@ -1,3 +1,4 @@
+import { pageOpenGraph } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   title: "Appearance · Gainmaps",
   description: "Adjust light/dark and Ultra intensity to see how gain maps look on your display.",
   alternates: { canonical: "/appearance" },
-  openGraph: { type: "website", url: "/appearance" },
+  openGraph: pageOpenGraph("/appearance"),
 };
 
 const DEFAULT_INTENSITY = TEXT_ULTRA_SLIDER_DEFAULT;

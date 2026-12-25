@@ -8,7 +8,7 @@ import { TEXT_ULTRA_SLIDER_DEFAULT } from "@/lib/text-ultra";
 import { StructuredData } from "@/components/structured-data";
 import { DisplayCheckModal } from "@/components/display-check-modal";
 import { SiteFooter } from "@/components/site-footer";
-import { PHOTOS, photoGainmapSrc } from "@/lib/photos/catalog";
+import { pageOpenGraph } from "@/lib/page-metadata";
 
 const archivo = Archivo({
   variable: "--font-archivo",
@@ -43,11 +43,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
-  openGraph: {
-    type: "website",
-    siteName: "Gainmaps",
-    images: [{ url: photoGainmapSrc(PHOTOS[0]!), width: 1280, height: 640 }],
-  },
+  openGraph: pageOpenGraph("/"),
 };
 
 const ultraBootScript = `(function(){

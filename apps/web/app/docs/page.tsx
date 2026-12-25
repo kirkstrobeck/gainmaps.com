@@ -1,3 +1,4 @@
+import { pageOpenGraph } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import {
   ArrowForwardIcon as ArrowRightFilled,
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
   description:
     "Terminology, standards, and gain-map concepts: EDR vs HDR, ISO 21496-1, Android Ultra HDR, Apple Adaptive HDR, and CSS Color HDR.",
   alternates: { canonical: "/docs" },
-  openGraph: { type: "website", url: "/docs" },
+  openGraph: pageOpenGraph("/docs"),
 };
 
 const sections = [

@@ -1,3 +1,4 @@
+import { pageOpenGraph } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
   title: "Ultra text demo · Gainmaps",
   description: "Drag the slider to push text past SDR reference white on an HDR display.",
   alternates: { canonical: "/text" },
-  openGraph: { type: "website", url: "/text" },
+  openGraph: pageOpenGraph("/text"),
 };
 
 export default function Base() {

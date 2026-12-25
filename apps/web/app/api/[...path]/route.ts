@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { CORS_HEADERS, type ApiError } from "@/lib/api-response";
+import { preflight, CORS_HEADERS, type ApiError } from "@/lib/api-response";
 
 function unknownEndpoint(path: string): NextResponse<ApiError> {
   return NextResponse.json(
@@ -33,6 +33,4 @@ export function DELETE(req: NextRequest, { params }: { params: Promise<{ path: s
   return unknownEndpoint(new URL(req.url).pathname);
 }
 
-export function OPTIONS() {
-  return new Response(null, { status: 204, headers: { ...CORS_HEADERS, allow: "GET, HEAD, OPTIONS" } });
-}
+export const OPTIONS = preflight;

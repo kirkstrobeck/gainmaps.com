@@ -1,3 +1,4 @@
+import { pageOpenGraph } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { preload } from "react-dom";
 import { UltraWord } from "@/components/ultra-word";
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
   title: "Photos · Gainmaps",
   description: `${PHOTOS.length} Unsplash photographs, Standard SDR next to the same frame encoded as an Ultra HDR gain map.`,
   alternates: { canonical: "/photos" },
-  openGraph: { type: "website", url: "/photos" },
+  openGraph: pageOpenGraph("/photos"),
 };
 
 // Preload above-fold photos: first 3 (one desktop row) for each format.

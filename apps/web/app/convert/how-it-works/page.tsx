@@ -1,3 +1,4 @@
+import { pageOpenGraph } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import {
   ArrowForwardIcon as ArrowRightFilled,
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   title: "How it works · Gainmaps",
   description: "What changes in the image, the encoding pipeline, supported formats, privacy, and limits.",
   alternates: { canonical: "/convert/how-it-works" },
-  openGraph: { type: "website", url: "/convert/how-it-works" },
+  openGraph: pageOpenGraph("/convert/how-it-works"),
 };
 
 const sections = [

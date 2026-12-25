@@ -1,3 +1,5 @@
+import { REPO_URL } from "@/lib/repo";
+
 export function StructuredData() {
   const graph = {
     "@context": "https://schema.org",
@@ -8,7 +10,7 @@ export function StructuredData() {
         name: "Gainmaps",
         url: "https://www.gainmaps.com",
         sameAs: [
-          "https://github.com/kirkstrobeck/gainmaps.com",
+          REPO_URL,
           "https://www.npmjs.com/package/gainmap",
           "https://github.com/kirkstrobeck",
         ],

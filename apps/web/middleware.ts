@@ -5,37 +5,12 @@ import { TEXT_ULTRA_SLIDER_DEFAULT } from "@/lib/text-ultra";
 import { PHOTOS } from "@/lib/photos/catalog";
 import { MARKDOWN_PATHS, markdownForPath } from "@/lib/page-markdown";
 import { appendVary } from "@/lib/append-vary";
-
-const CANONICAL_HOST = "www.gainmaps.com";
+import { hostName, redirectToCanonical } from "@/lib/canonical-host";
 
 function clampIntensity(raw: string | undefined | null): number {
   const n = Number(raw ?? TEXT_ULTRA_SLIDER_DEFAULT);
   if (!Number.isFinite(n)) return TEXT_ULTRA_SLIDER_DEFAULT;
   return Math.min(100, Math.max(0, Math.round(n)));
-}
-
-function hostName(header: string): string {
-  return header.split(":")[0]?.toLowerCase() ?? "";
-}
-
-function redirectToCanonical(request: NextRequest, hostname: string): NextResponse | null {
-  if (/^light\./i.test(hostname)) {
-    const dest = request.nextUrl.clone();
-    dest.protocol = "https:";
-    dest.port = "";
-    dest.hostname = CANONICAL_HOST;
-    dest.searchParams.set("mode", "light");
-    return NextResponse.redirect(dest, 308);
-  }
-  if (/^dark\./i.test(hostname)) {
-    const dest = request.nextUrl.clone();
-    dest.protocol = "https:";
-    dest.port = "";
-    dest.hostname = CANONICAL_HOST;
-    dest.searchParams.set("mode", "dark");
-    return NextResponse.redirect(dest, 308);
-  }
-  return null;
 }
 
 function pickHeroPhoto(lastSlug: string | undefined): { slug: string; changed: boolean } {
@@ -54,6 +29,7 @@ export function middleware(request: NextRequest) {
   const accept = request.headers.get("accept") ?? "";
   if (accept.includes("text/markdown")) {
     const { pathname } = request.nextUrl;
+    // Pages without a markdown version fall through to their HTML.
     if (MARKDOWN_PATHS.has(pathname)) {
       return new NextResponse(markdownForPath(pathname), {
         headers: {
@@ -62,14 +38,6 @@ export function middleware(request: NextRequest) {
         },
       });
     }
-    const body = `# 404 — Page Not Found\n\nThis path does not exist on Gainmaps.\n\n## Where to look next\n\n- [Home](/)\n- [Gallery](/photos)\n- [Developers](/developers)\n- [Docs](/docs)\n- [OpenAPI spec](/openapi.json)\n- [Sitemap](/sitemap.xml)\n- [Agent index](/llms.txt)\n`;
-    return new NextResponse(body, {
-      status: 404,
-      headers: {
-        "content-type": "text/markdown; charset=utf-8",
-        "vary": "Accept, Accept-Encoding",
-      },
-    });
   }
 
   const url = request.nextUrl;

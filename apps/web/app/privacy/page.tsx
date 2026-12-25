@@ -1,3 +1,4 @@
+import { pageOpenGraph } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { PageChrome } from "@/components/page-chrome";
 import { UltraWord } from "@/components/ultra-word";
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
   title: "Privacy · Gainmaps",
   description: "Gainmaps privacy policy: cookies, analytics, and what data is collected.",
   alternates: { canonical: "/privacy" },
-  openGraph: { type: "website", url: "/privacy" },
+  openGraph: pageOpenGraph("/privacy"),
 };
 
 export default function PrivacyPage() {

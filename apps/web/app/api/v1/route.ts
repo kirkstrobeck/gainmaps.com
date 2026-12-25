@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { jsonOk, methodNotAllowed, CORS_HEADERS } from "@/lib/api-response";
+import { jsonOk, methodNotAllowed, preflight, withJsonErrors } from "@/lib/api-response";
 
-export function GET(): NextResponse {
+function handleGet(): NextResponse {
   return jsonOk({
     endpoints: [
       { method: "GET", path: "/api/v1/photos", description: "List all photos" },
@@ -15,12 +15,12 @@ export function GET(): NextResponse {
   });
 }
 
+export const GET = withJsonErrors(handleGet);
+
 const notAllowed = () => methodNotAllowed();
 export const POST = notAllowed;
 export const PUT = notAllowed;
 export const PATCH = notAllowed;
 export const DELETE = notAllowed;
 
-export function OPTIONS(): Response {
-  return new Response(null, { status: 204, headers: { ...CORS_HEADERS, allow: "GET, HEAD, OPTIONS" } });
-}
+export const OPTIONS = preflight;

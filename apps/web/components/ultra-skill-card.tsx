@@ -1,3 +1,4 @@
+import { REPO_URL } from "@/lib/repo";
 import { CopyButton } from "@/components/copy-button";
 import { ULTRA_HEADING_PROMPT } from "@/lib/ultra-prompt";
 
@@ -37,7 +38,7 @@ export function UltraSkillCard({ hideHeading }: UltraSkillCardProps = {}) {
         The skill is the recommended path because this rendering stack has edge-treatment details that can be updated without retyping the implementation by hand.
         {" "}
         <a
-          href="https://github.com/kirkstrobeck/gainmaps/tree/main/skills/ultra-text"
+          href={`${REPO_URL}/tree/main/skills/ultra-text`}
           className="underline underline-offset-2 hover:text-[var(--accent)] transition"
           target="_blank"
           rel="noopener noreferrer"

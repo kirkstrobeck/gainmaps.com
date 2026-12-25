@@ -1,3 +1,5 @@
+import { REPO_URL } from "@/lib/repo";
+import { pageOpenGraph } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { PageChrome } from "@/components/page-chrome";
 import { UltraWord } from "@/components/ultra-word";
@@ -7,7 +9,7 @@ export const metadata: Metadata = {
   title: "About · Gainmaps",
   description: "Gainmaps converts photos to HDR gain map images locally in the browser — no upload, no server. Learn about the project, the CLI, and how gain map images work.",
   alternates: { canonical: "/about" },
-  openGraph: { type: "website", url: "/about" },
+  openGraph: pageOpenGraph("/about"),
 };
 
 export default function AboutPage() {
@@ -40,12 +42,12 @@ export default function AboutPage() {
           <p>
             The project is open source.{" "}
             <a
-              href="https://github.com/kirkstrobeck/gainmaps"
+              href={REPO_URL}
               className="text-[var(--accent)] underline underline-offset-2"
               rel="noopener noreferrer"
               target="_blank"
             >
-              github.com/kirkstrobeck/gainmaps →
+              github.com/kirkstrobeck/gainmaps.com →
             </a>
           </p>
         </div>

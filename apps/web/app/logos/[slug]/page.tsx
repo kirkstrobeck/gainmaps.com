@@ -1,3 +1,4 @@
+import { pageOpenGraph } from "@/lib/page-metadata";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -26,6 +27,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title: `${company.name} · Logos · Gainmaps`,
     description: `The ${company.name} brand mark as a standard SVG and as a gain map.`,
     alternates: { canonical: `/logos/${company.slug}` },
+    openGraph: pageOpenGraph(`/logos/${company.slug}`, { url: company.gainmapPath, width: 512, height: 512 }),
   };
 }
 

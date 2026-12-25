@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { MARKDOWN_PATHS, markdownForPath } from "@/lib/page-markdown";
-import { CORS_HEADERS, jsonNotFound } from "@/lib/api-response";
+import { jsonNotFound, preflight, withJsonErrors, CORS_HEADERS } from "@/lib/api-response";
 
-export async function GET(request: NextRequest): Promise<NextResponse> {
+async function handleGet(request: NextRequest): Promise<NextResponse> {
   const path = request.nextUrl.searchParams.get("path") ?? "";
   if (!MARKDOWN_PATHS.has(path)) {
     return jsonNotFound("path", path);
@@ -16,3 +16,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     },
   });
 }
+
+export const GET = withJsonErrors(handleGet);
+
+export const OPTIONS = preflight;

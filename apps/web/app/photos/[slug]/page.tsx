@@ -2,6 +2,7 @@
 // a React module null issue in the server bundle during SSG.
 export const dynamic = "force-dynamic";
 
+import { pageOpenGraph } from "@/lib/page-metadata";
 import Link from "next/link";
 import { preload } from "react-dom";
 import type { Metadata } from "next";
@@ -32,6 +33,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     title: `${photo.alt} · Photos · Gainmaps`,
     description: `${photo.alt} by ${photo.photographer}. Standard Unsplash SDR beside an Ultra HDR gain map.`,
     alternates: { canonical: `/photos/${photo.slug}` },
+    openGraph: pageOpenGraph(`/photos/${photo.slug}`, {
+      url: photoGainmapSrc(photo),
+      ...photoIntrinsicSize(photo),
+    }),
   };
 }
 

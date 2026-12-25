@@ -1,5 +1,6 @@
 "use client";
 
+import { REPO_URL } from "@/lib/repo";
 import Link from "next/link";
 import { GitHubIcon } from "@/components/icons";
 import { usePathname } from "next/navigation";
@@ -88,7 +89,7 @@ export function SiteNav() {
           </button>
 
           <a
-            href="https://github.com/kirkstrobeck/gainmaps"
+            href={REPO_URL}
             aria-label="GitHub"
             target="_blank"
             rel="noopener noreferrer"

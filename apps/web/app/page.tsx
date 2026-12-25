@@ -3,7 +3,8 @@ export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import { HomeDropZone } from "@/components/home-drop-zone";
 import { SiteNav } from "@/components/site-nav";
-import { PHOTOS, photoGainmapSrc } from "@/lib/photos/catalog";
+import { pageOpenGraph } from "@/lib/page-metadata";
+import { PHOTOS } from "@/lib/photos/catalog";
 import { HeroSection } from "@/components/hero-section";
 import { HomeDevelopersSection } from "@/components/home-developers-section";
 import { ProductHuntSection } from "@/components/product-hunt-section";
@@ -16,11 +17,7 @@ export const metadata: Metadata = {
   title: "Gainmaps · HDR gain map image converter",
   description: "Convert photos to HDR gain map images instantly in your browser. Local and private — no upload, no server.",
   alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    url: "/",
-    images: [{ url: photoGainmapSrc(PHOTOS[0]!), width: 1280, height: 640 }],
-  },
+  openGraph: pageOpenGraph("/"),
 };
 
 type Search = { [key: string]: string | string[] | undefined };

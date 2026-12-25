@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { buildOpenApiSpec } from "@/lib/openapi-spec";
-import { CORS_HEADERS } from "@/lib/api-response";
+import { preflight, withJsonErrors, CORS_HEADERS } from "@/lib/api-response";
 
-export async function GET(): Promise<NextResponse> {
+async function handleGet(): Promise<NextResponse> {
   return NextResponse.json(buildOpenApiSpec(), {
     headers: {
       ...CORS_HEADERS,
@@ -10,3 +10,7 @@ export async function GET(): Promise<NextResponse> {
     },
   });
 }
+
+export const GET = withJsonErrors(handleGet);
+
+export const OPTIONS = preflight;

@@ -1,3 +1,5 @@
+import { REPO_URL } from "@/lib/repo";
+import { pageOpenGraph } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { PageChrome } from "@/components/page-chrome";
 import { UltraWord } from "@/components/ultra-word";
@@ -7,7 +9,7 @@ export const metadata: Metadata = {
   title: "Contact · Gainmaps",
   description: "Get in touch with the Gainmaps project via GitHub Issues or email.",
   alternates: { canonical: "/contact" },
-  openGraph: { type: "website", url: "/contact" },
+  openGraph: pageOpenGraph("/contact"),
 };
 
 export default function ContactPage() {
@@ -24,12 +26,12 @@ export default function ContactPage() {
           </p>
           <p>
             <a
-              href="https://github.com/kirkstrobeck/gainmaps/issues"
+              href={`${REPO_URL}/issues`}
               className="text-[var(--accent)] underline underline-offset-2"
               rel="noopener noreferrer"
               target="_blank"
             >
-              github.com/kirkstrobeck/gainmaps/issues →
+              github.com/kirkstrobeck/gainmaps.com/issues →
             </a>
           </p>
           <p>

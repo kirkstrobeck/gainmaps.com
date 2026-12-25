@@ -36,7 +36,7 @@ const result = encodeRgbaToUltraHdrJpeg(
 );
 
 await writeFile("photo-gainmap.jpg", result.output);
-console.log(result.note); // "Gain map JPEG · 3.94× · 3024×4032"`;
+console.log(result.note); // "Gain map JPEG · 4.41× · 3024×4032"`;
 
 export function DevelopersAPISection() {
   return (
@@ -50,7 +50,7 @@ export function DevelopersAPISection() {
       <p className="mt-4 text-sm leading-7 text-[var(--muted)]">
         The <code className={CODE_CLS}>gainmap</code> package exports a programmatic encode API
         from the <code className={CODE_CLS}>gainmap/encode</code> entrypoint. It runs in Node.js
-        18+ and is suitable for server-side or build-time encoding.
+        24+ and is suitable for server-side or build-time encoding.
       </p>
       <p className="mt-3 text-sm leading-7 text-[var(--muted)]">
         For the gain map format itself — what the output file contains and how displays render

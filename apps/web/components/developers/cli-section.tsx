@@ -1,5 +1,6 @@
 "use client";
 
+import { REPO_URL } from "@/lib/repo";
 import { TerminalIcon } from "@/components/icons";
 import { CopyButton } from "@/components/copy-button";
 import gainmapPkg from "../../../../packages/gainmap/package.json";
@@ -20,7 +21,7 @@ export function DevelopersCLISection() {
         <h2 className="font-display text-2xl font-bold tracking-normal">CLI</h2>
         <span className="text-sm text-[var(--muted)]">
           v{gainmapPkg.version}{" "}·{" "}
-          <a href="https://github.com/kirkstrobeck/gainmaps/blob/main/packages/gainmap/CHANGELOG.md" className="text-[var(--accent)] underline underline-offset-2 transition hover:opacity-75">
+          <a href={`${REPO_URL}/blob/main/packages/gainmap/CHANGELOG.md`} className="text-[var(--accent)] underline underline-offset-2 transition hover:opacity-75">
             Changelog
           </a>
         </span>

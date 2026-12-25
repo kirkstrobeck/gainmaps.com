@@ -1,3 +1,4 @@
+import { pageOpenGraph } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 import { ArrowForwardIcon as ArrowRightFilled } from "@/components/icons";
 import { PageChrome } from "@/components/page-chrome";
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
   title: "Developers · Gainmaps",
   description: "CLI docs, agent skill, and library reference for gainmaps.",
   alternates: { canonical: "/developers" },
-  openGraph: { type: "website", url: "/developers" },
+  openGraph: pageOpenGraph("/developers"),
 };
 
 const sections = [

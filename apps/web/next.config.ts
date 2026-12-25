@@ -93,6 +93,12 @@ const nextConfig: NextConfig = {
         source: "/photos/:slug/:file(.+\\.jpg)",
         headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }],
       },
+      // Next sets its own Vary on pages, which drops the middleware's Accept.
+      // Next's own values are repeated in case the host replaces the header.
+      ...["/", "/developers", "/docs", "/photos", "/logos", "/about", "/contact", "/privacy"].map((source) => ({
+        source,
+        headers: [{ key: "Vary", value: "Accept, rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch" }],
+      })),
       {
         source: "/install.sh",
         headers: [

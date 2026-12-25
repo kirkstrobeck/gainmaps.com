@@ -1,3 +1,4 @@
+import { pageOpenGraph } from "@/lib/page-metadata";
 import type { Metadata } from "next";
 
 import { LogosGrid } from "@/components/logos-grid";
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
   description:
     "Brand logos side by side: the standard SVG next to the same mark encoded as a gain map.",
   alternates: { canonical: "/logos" },
-  openGraph: { type: "website", url: "/logos" },
+  openGraph: pageOpenGraph("/logos"),
 };
 
 export default function Base() {
