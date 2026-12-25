@@ -40,8 +40,9 @@ export function ShareBar() {
     setTimeout(() => setCopied(false), 2000);
   }, []);
 
+  // From 1000px the nav shows the same actions; below that they hide in the menu.
   return (
-    <div className="mx-auto flex max-w-7xl items-center justify-end gap-2 px-4 pb-3 pt-2 sm:px-6 lg:px-8">
+    <div className="mx-auto flex max-w-7xl items-center justify-end gap-2 px-4 pb-3 pt-2 sm:px-6 min-[1000px]:hidden">
       {canShare ? (
         <button type="button" className={buttonClass} aria-label="Share" onClick={handleShare}>
           <UltraIcon size={14}>

@@ -2,7 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { NoPanel, QuestionPanel, YesPanel } from "@/components/display-check-panels";
+import { handleDialogKey } from "@/lib/dialog-keys";
 import { registerDisplayCheckSetter } from "@/lib/display-check-store";
+import { readStored, writeStored } from "@/lib/safe-storage";
+import { lockScroll } from "@/lib/scroll-lock";
 import { ANALYTICS_EVENTS, track } from "@/lib/analytics";
 
 const STORAGE_KEY = "display-check-dismissed";
@@ -13,18 +16,21 @@ export function DisplayCheckModal() {
   const [answer, setAnswer] = useState<Answer>("question");
   const buttonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<Element | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const answerRef = useRef<Answer>(answer);
+  answerRef.current = answer;
 
   useEffect(() => {
     registerDisplayCheckSetter(() => {
       setAnswer("question");
       setVisible(true);
     });
-    if (localStorage.getItem(STORAGE_KEY)) return;
+    if (readStored(STORAGE_KEY)) return;
 
     let idleId = 0;
     let timeoutId = 0;
     const openFirstVisit = () => {
-      if (localStorage.getItem(STORAGE_KEY)) return;
+      if (readStored(STORAGE_KEY)) return;
       setVisible(true);
     };
     const afterLoad = () => {
@@ -48,21 +54,28 @@ export function DisplayCheckModal() {
     if (!visible) return;
 
     previousFocusRef.current = document.activeElement;
-    document.body.style.overflow = "hidden";
-    buttonRef.current?.focus();
+    const unlock = lockScroll();
+    const onKeyDown = (event: KeyboardEvent) => handleDialogKey(event, dialogRef.current!, dismiss);
+    document.addEventListener("keydown", onKeyDown);
 
     return () => {
-      document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKeyDown);
+      unlock();
       /* v8 ignore next */
       if (previousFocusRef.current instanceof HTMLElement) {
         previousFocusRef.current.focus();
       }
     };
+  }, [visible]);
+
+  // Each answer swaps the panel, so move focus to its primary button.
+  useEffect(() => {
+    if (visible) buttonRef.current?.focus();
   }, [visible, answer]);
 
   function dismiss() {
-    track(ANALYTICS_EVENTS.displayCheckDismissed, { answer });
-    localStorage.setItem(STORAGE_KEY, "1");
+    track(ANALYTICS_EVENTS.displayCheckDismissed, { answer: answerRef.current });
+    writeStored(STORAGE_KEY, "1");
     setVisible(false);
   }
 
@@ -71,21 +84,16 @@ export function DisplayCheckModal() {
     track(ANALYTICS_EVENTS.displayCheckAnswered, { answer: nextAnswer });
   }
 
-  function handleKeyDown(e: React.KeyboardEvent) {
-    if (e.key === "Escape") dismiss();
-  }
-
   if (!visible) return null;
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-      aria-hidden="false"
       onClick={dismiss}
-      onKeyDown={handleKeyDown}
       role="presentation"
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="display-check-title"

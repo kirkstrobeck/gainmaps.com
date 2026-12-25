@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import { SeamCornerButtons } from "@/components/seam-corner-buttons";
+import { seamKeyTarget, seamValueText } from "@/lib/seam-slider";
 
 export type InstrumentProps = {
   width?: number | string;
@@ -11,11 +12,13 @@ export type InstrumentProps = {
   sdrLayerClassName?: string;
   ultraLayerClassName?: string;
   showCorners?: boolean;
+  /** What is being compared; each slider needs its own name. */
+  label?: string;
   sdr: React.ReactNode;
   ultra: React.ReactNode;
 };
 
-export function SeamInstrument({ width, height, className, sdrLayerClassName, ultraLayerClassName, showCorners = true, sdr, ultra }: InstrumentProps) {
+export function SeamInstrument({ width, height, className, sdrLayerClassName, ultraLayerClassName, showCorners = true, label, sdr, ultra }: InstrumentProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<HTMLButtonElement>(null);
   const dragging = useRef(false);
@@ -31,6 +34,7 @@ export function SeamInstrument({ width, height, className, sdrLayerClassName, ul
     posRef.current = pct;
     el.style.setProperty("--seam-x", `${pct.toFixed(2)}%`);
     btn?.setAttribute("aria-valuenow", String(Math.round(pct)));
+    btn?.setAttribute("aria-valuetext", seamValueText(pct));
   }, []);
 
   const snapTo = useCallback((pct: number) => {
@@ -63,12 +67,11 @@ export function SeamInstrument({ width, height, className, sdrLayerClassName, ul
   const stopDrag = useCallback(() => { dragging.current = false; }, []);
 
   const onKeyDown = useCallback((e: React.KeyboardEvent<HTMLButtonElement>) => {
-    const delta = e.key === "ArrowLeft" || e.key === "ArrowDown" ? -2
-      : e.key === "ArrowRight" || e.key === "ArrowUp" ? 2 : 0;
-    if (!delta) return;
+    const next = seamKeyTarget(e.key, posRef.current);
+    if (next === null) return;
     e.preventDefault();
     setSeamSide(null);
-    applyPos(Math.max(0, Math.min(100, posRef.current + delta)));
+    applyPos(next);
   }, [applyPos]);
 
   return (
@@ -89,10 +92,11 @@ export function SeamInstrument({ width, height, className, sdrLayerClassName, ul
         type="button"
         className="inst-handle"
         role="slider"
-        aria-label="Comparison position"
+        aria-label={label ? `Comparison position: ${label}` : "Comparison position"}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={50}
+        aria-valuetext={seamValueText(50)}
         onKeyDown={onKeyDown}
       >
         <ChevronLeftIcon size={10} color="rgba(244,241,236,0.8)" aria-hidden />

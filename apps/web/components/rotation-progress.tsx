@@ -9,9 +9,9 @@ export function RotationProgress({ fillRef }: { fillRef: Ref<HTMLDivElement> }) 
     <div
       role="img"
       aria-label="Photo rotation progress"
-      className="pointer-events-none absolute inset-x-3 top-3 z-10 h-[3px] overflow-hidden rounded-full bg-black/45"
+      className="pointer-events-none absolute inset-x-3 top-3 z-10 h-[7px] overflow-hidden rounded-full bg-black/75 p-[1.5px] ring-1 ring-white/45"
     >
-      <div ref={fillRef} className="h-full origin-left bg-white/90" style={{ transform: "scaleX(0)" }} />
+      <div ref={fillRef} className="h-full origin-left rounded-full bg-white" style={{ transform: "scaleX(0)" }} />
     </div>
   );
 }

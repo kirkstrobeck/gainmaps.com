@@ -42,6 +42,7 @@ export function SeamComparePhoto({
       width={width}
       height={height}
       className={className}
+      label={photo.alt}
       sdr={
         <SeamLayerImg
           src={stdSrc}
@@ -94,6 +95,7 @@ export function SeamCompareType({
       className={className}
       sdrLayerClassName="inst-type-sdr-layer"
       showCorners={false}
+      label="Ultra text sample"
       sdr={<span className={`${typeClassName} inst-type-std`}>Ultra</span>}
       ultra={
         <UltraWord

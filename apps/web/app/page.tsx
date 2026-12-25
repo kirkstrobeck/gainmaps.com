@@ -1,16 +1,13 @@
 /* Ultra mode by Kirk Strobeck */
 export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
-import { ThumbUpIcon } from "@/components/icons";
 import { HomeDropZone } from "@/components/home-drop-zone";
 import { SiteNav } from "@/components/site-nav";
-import { UltraIcon } from "@/components/ultra-icon";
 import { PHOTOS, photoGainmapSrc } from "@/lib/photos/catalog";
-import { PRODUCT_HUNT_URL } from "@/lib/product-hunt";
 import { HeroSection } from "@/components/hero-section";
+import { HomeDevelopersSection } from "@/components/home-developers-section";
+import { ProductHuntSection } from "@/components/product-hunt-section";
 import { ImageProofSection } from "@/components/image-proof-section";
-import { InstallSwitcher } from "@/components/install-switcher";
-import { UltraSkillCard } from "@/components/ultra-skill-card";
 import { COMPANIES } from "@/lib/logos/companies";
 import { headers, cookies } from "next/headers";
 import { shuffle } from "@/lib/shuffle";
@@ -50,13 +47,10 @@ export default async function Base({
 
   return (
     <main>
-      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:rounded-[var(--radius)] focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:text-[var(--accent-foreground)]">
-        Skip to content
-      </a>
       <SiteNav />
 
       {/* ── Above the fold: Hero with photo ── */}
-      <HeroSection comparePhoto={comparePhoto} rotationPhotos={HERO_ROTATION} id="main-content" />
+      <HeroSection comparePhoto={comparePhoto} rotationPhotos={HERO_ROTATION} />
 
       {/* ── Convert your image ── */}
       <section className="border-b border-[var(--border)]">
@@ -123,67 +117,8 @@ export default async function Base({
             </div>
           </section>
 
-          {/* ── Developers ── */}
-          <section className="border-t border-[var(--border)] pt-12">
-            <h2 className="font-display text-2xl font-bold">
-              For developers
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">
-              Build gain map encoding into your pipeline or CI. MIT licensed, 100% test coverage, available via Docker, npm, Homebrew, and curl.
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2 text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--muted)]">
-              {["Docker", "npm", "Homebrew", "curl", "CLI", "MIT licensed", "100% test coverage"].map((kw) => (
-                <span key={kw} className="rounded border border-[var(--border)] px-2 py-0.5">{kw}</span>
-              ))}
-            </div>
-
-            <div className="mt-6">
-              <div className="flex items-center justify-between">
-                <h3 className="font-display text-xl font-semibold">From the terminal</h3>
-                <a href="/developers#cli" className="text-sm text-[var(--accent)] hover:opacity-75 transition">Learn more →</a>
-              </div>
-              <p className="mt-1 text-sm leading-6 text-[var(--muted)]">
-                Batch-encode gain map images without a browser.
-              </p>
-              <div className="mt-4">
-                <InstallSwitcher surface="home" />
-              </div>
-            </div>
-
-            <div className="mt-8">
-              <div className="flex items-center justify-between">
-                <h3 className="font-display text-xl font-semibold">Add Ultra text to your project</h3>
-                <a href="/developers#agent-skill" className="text-sm text-[var(--accent)] hover:opacity-75 transition">Learn more →</a>
-              </div>
-              <UltraSkillCard hideHeading />
-            </div>
-          </section>
-
-          {/* ── Product Hunt ── */}
-          <section className="border-t border-[var(--border)] pt-12">
-            <div className="flex items-start gap-4">
-              <UltraIcon size={28}>
-                <ThumbUpIcon />
-              </UltraIcon>
-              <div className="grid gap-2">
-                <p className="font-display text-base font-bold text-[var(--foreground)]">
-                  Upvote on Product Hunt
-                </p>
-                <p className="text-sm text-[var(--muted)]">
-                  Upvotes help designers and photographers find it.
-                </p>
-                <a
-                  href={PRODUCT_HUNT_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-1 inline-flex w-fit items-center gap-2 rounded-[var(--radius)] border border-[#da552f]/60 bg-[color-mix(in_srgb,#da552f_14%,var(--panel))] px-4 py-2 text-sm font-semibold text-[#ff8a3d] transition hover:border-[#da552f] hover:bg-[color-mix(in_srgb,#da552f_20%,var(--panel))] hover:text-[#ff9f5a]"
-                  aria-label="Upvote on Product Hunt"
-                >
-                  View on Product Hunt →
-                </a>
-              </div>
-            </div>
-          </section>
+          <HomeDevelopersSection />
+          <ProductHuntSection />
         </div>
       </div>
     </main>

@@ -4,12 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { PhotoCredit } from "@/components/photo-pair";
 import { RotationProgress } from "@/components/rotation-progress";
+import { RotationToggle } from "@/components/rotation-toggle";
 import { SeamComparePhoto } from "@/components/seam-compare";
 import { PHOTO_HERO_SIZES, type Photo } from "@/lib/photos/catalog";
 import { preloadPhoto } from "@/lib/preload-photo";
+import { useRotationClock } from "@/components/use-rotation-clock";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-
-const ROTATION_MS = 7000;
 
 type Props = {
   initialPhoto: Photo;
@@ -49,7 +49,11 @@ export function HeroPhotoRotator({ initialPhoto, photos, className, photoClassNa
   const currentFailed = failed.has(currentPhoto.slug);
   // A broken photo is replaced even under reduced motion: that is repair, not animation.
   const loadingNext = inViewport && nextPhoto != null && (!reducedMotion || currentFailed);
-  const running = loadingNext && !reducedMotion;
+  const [userPaused, setUserPaused] = useState(false);
+  // Pointer covers hover and drag (touch too); focus covers keyboard use.
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const running = loadingNext && !reducedMotion && !userPaused && !hovered && !focused;
 
   const markFailed = useCallback((slug: string) => setFailed((slugs) => new Set(slugs).add(slug)), []);
 
@@ -99,35 +103,29 @@ export function HeroPhotoRotator({ initialPhoto, photos, className, photoClassNa
     if (currentFailed && nextPhoto && readySlug === nextPhoto.slug) setIndex(nextIndex);
   }, [currentFailed, nextPhoto, nextIndex, readySlug]);
 
-  useEffect(() => {
-    if (!running || !nextPhoto) return;
-
-    let frame = 0;
-    let start = 0;
-    const tick = (now: number) => {
-      if (start === 0) start = now;
-      const progress = Math.min(1, (now - start) / ROTATION_MS);
-      fillRef.current?.style.setProperty("transform", `scaleX(${progress})`);
-
-      if (progress >= 1 && readySlugRef.current === nextPhoto.slug) {
-        setIndex(nextIndex);
-        return;
-      }
-
-      frame = requestAnimationFrame(tick);
-    };
-
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [running, nextPhoto, nextIndex]);
+  const advance = useCallback(() => {
+    if (readySlugRef.current !== nextPhoto?.slug) return false;
+    setIndex(nextIndex);
+    return true;
+  }, [nextPhoto, nextIndex]);
+  useRotationClock({ running: running && nextPhoto != null, photo: currentPhoto.slug, fillRef, advance });
 
   return (
     <div ref={rootRef} className={className} onErrorCapture={() => markFailed(currentPhoto.slug)}>
-      <div className="relative">
+      <div
+        className="relative"
+        onPointerEnter={() => setHovered(true)}
+        onPointerLeave={() => setHovered(false)}
+        onFocus={() => setFocused(true)}
+        onBlur={(event) => setFocused(event.currentTarget.contains(event.relatedTarget))}
+      >
         <SeamComparePhoto photo={currentPhoto} width="100%" className={photoClassName} priority={priority} sizes={sizes} />
         {nextPhoto && !reducedMotion ? <RotationProgress fillRef={fillRef} /> : null}
       </div>
-      <PhotoCredit photo={currentPhoto} />
+      <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <PhotoCredit photo={currentPhoto} />
+        {nextPhoto && !reducedMotion ? <RotationToggle paused={userPaused} onToggle={() => setUserPaused((value) => !value)} /> : null}
+      </div>
     </div>
   );
 }

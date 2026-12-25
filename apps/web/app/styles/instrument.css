@@ -4,7 +4,8 @@
   overflow: hidden;
   background: var(--inst-bg);
   --seam-x: 50%;
-  touch-action: none;
+  /* Vertical swipes scroll the page; horizontal drags move the seam. */
+  touch-action: pan-y;
   user-select: none;
   cursor: ew-resize;
 }

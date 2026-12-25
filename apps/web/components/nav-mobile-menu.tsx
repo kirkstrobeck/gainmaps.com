@@ -5,7 +5,7 @@ import Link from "next/link";
 import { NavPill } from "@/components/nav-pill";
 import { ShareCluster } from "@/components/nav-share-cluster";
 import { UltraIcon } from "@/components/ultra-icon";
-import { FOCUS, LINKS, NAV_ACTION_TEXT } from "@/lib/nav-links";
+import { FOCUS, LINKS, NAV_ACTION_TEXT, isActiveLink } from "@/lib/nav-links";
 import type { SiteMode } from "@/lib/site-appearance";
 import { SHOW_APPEARANCE_CONTROLS } from "@/lib/site-appearance-controls";
 import { cn } from "@/lib/utils";
@@ -26,9 +26,10 @@ export function NavMobileMenu({ pathname, mode, onToggleMode, onDisplayCheck, on
             key={href}
             href={href}
             onClick={onClose}
+            aria-current={isActiveLink(pathname, href) ? "page" : undefined}
             className={cn(
               "flex items-center gap-3 rounded-[var(--radius)] px-3 py-2.5 text-sm font-medium transition hover:bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] hover:text-[var(--accent)]",
-              pathname != null && pathname === href ? "text-[var(--accent)]" : "text-[var(--muted)]",
+              isActiveLink(pathname, href) ? "text-[var(--accent)]" : "text-[var(--muted)]",
             )}
           >
             <UltraIcon size={16}><Icon /></UltraIcon>

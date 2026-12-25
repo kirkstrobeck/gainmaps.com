@@ -11,7 +11,9 @@ import { ShareCluster } from "@/components/nav-share-cluster";
 import { UltraIcon } from "@/components/ultra-icon";
 import { UltraWord } from "@/components/ultra-word";
 import { ANALYTICS_EVENTS, track } from "@/lib/analytics";
-import { FOCUS, LINKS, NAV_ACTION_TEXT } from "@/lib/nav-links";
+import { NavLinks } from "@/components/nav-links";
+import { FOCUS, NAV_ACTION_TEXT } from "@/lib/nav-links";
+import { SkipLink, SkipTarget } from "@/components/skip-link";
 import { TEXT_ULTRA_INTENSITY } from "@/lib/text-ultra";
 import { cn } from "@/lib/utils";
 import { openDisplayCheck } from "@/lib/display-check-store";
@@ -39,6 +41,8 @@ export function SiteNav() {
   }
 
   return (
+    <>
+    <SkipLink />
     <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--background)_88%,transparent)] backdrop-blur-md">
       <nav className="mx-auto flex min-h-[52px] max-w-none items-center justify-between gap-3 px-4 sm:px-6 min-[1000px]:min-h-[58px] min-[1000px]:px-8 2xl:px-12">
 
@@ -52,23 +56,7 @@ export function SiteNav() {
 
         {/* Desktop links + controls */}
         <div className="hidden min-w-0 items-center gap-4 min-[1000px]:flex">
-          {LINKS.map(({ href, label }) => {
-            const active = pathname != null && (pathname === href || pathname.startsWith(`${href}/`));
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "whitespace-nowrap text-sm font-medium transition",
-                  FOCUS,
-                  active ? "text-[var(--accent)]" : "text-[var(--muted)] hover:text-[color:var(--foreground)]",
-                )}
-              >
-                {label}
-              </Link>
-            );
-          })}
+          <NavLinks pathname={pathname} />
 
           <div className="h-4 w-px shrink-0 bg-[var(--border)]" aria-hidden />
 
@@ -146,5 +134,7 @@ export function SiteNav() {
         />
       )}
     </header>
+    <SkipTarget />
+    </>
   );
 }

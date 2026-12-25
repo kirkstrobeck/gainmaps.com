@@ -45,7 +45,6 @@ describe("home page", () => {
     const ui = await Base({ searchParams: Promise.resolve({}) });
     render(ui);
     expect(screen.getByTestId("hero")).toHaveTextContent(PHOTOS[1]!.slug);
-    expect(screen.getByTestId("hero")).toHaveAttribute("id", "main-content");
     expect(screen.getByTestId("hero")).toHaveAttribute("data-rotation-count", "9");
   });
 

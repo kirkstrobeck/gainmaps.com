@@ -40,6 +40,7 @@ export function SeamCompareLogo({
       width={width}
       height={height}
       className={className}
+      label={`${company.name} logo`}
       sdr={image("Standard", "inst-img preview-original")}
       ultra={image("Ultra", "inst-img gainmap-image")}
     />

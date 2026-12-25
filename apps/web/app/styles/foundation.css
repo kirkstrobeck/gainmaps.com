@@ -2,10 +2,6 @@
   box-sizing: border-box;
 }
 
-html {
-  scrollbar-gutter: stable;
-}
-
 body {
   min-height: 100dvh;
   margin: 0;
