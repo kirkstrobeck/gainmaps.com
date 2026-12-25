@@ -1,4 +1,4 @@
-export type FlagValue = string | true;
+export type FlagValue = string | boolean;
 
 export type ParsedArgs = {
   readonly positionals: readonly string[];
@@ -82,7 +82,9 @@ function parseAt(
     }
   };
   if (eq !== -1) {
-    return parseAt(argv, index + 1, positionals, withFlag(flags, key, raw.slice(eq + 1)));
+    const text = raw.slice(eq + 1);
+    const value = BOOLEAN_FLAGS.has(key) ? booleanValue(key, text) : text;
+    return parseAt(argv, index + 1, positionals, withFlag(flags, key, value));
   }
   if (BOOLEAN_FLAGS.has(key)) {
     return parseAt(argv, index + 1, positionals, withFlag(flags, key, true));
@@ -92,6 +94,12 @@ function parseAt(
     throw new Error("--" + key + " requires a value");
   }
   return parseAt(argv, index + 2, positionals, withFlag(flags, key, next));
+}
+
+function booleanValue(key: string, text: string): boolean {
+  if (text === "true" || text === "1") return true;
+  if (text === "false" || text === "0") return false;
+  throw new Error("--" + key + " must be true or false");
 }
 
 function withFlag(

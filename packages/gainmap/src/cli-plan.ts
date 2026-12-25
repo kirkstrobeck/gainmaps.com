@@ -1,6 +1,7 @@
 import { stat } from "node:fs/promises";
-import { basename, resolve } from "node:path";
+import { basename } from "node:path";
 import { flagBool, flagString, parseArgs } from "#src/args.js";
+import { inputBases, mirrorRoot } from "#src/mirror-root.js";
 import {
   DEFAULT_SUFFIX,
   isJpegOutputPath,
@@ -81,20 +82,20 @@ async function assertDirectoryOutput(path: string): Promise<void> {
   throw new Error("--output must be a directory when converting multiple files or using --recursive");
 }
 
-async function isDirectory(path: string | undefined, outType: string | undefined): Promise<boolean> {
+async function isDirectory(path: string | undefined, impliesDirectory: boolean): Promise<boolean> {
   if (path == null || path === "-") return false;
   if (path.endsWith("/") || path.endsWith(String.fromCharCode(92))) return true;
   const info = await statOrNull(path);
   if (info?.isDirectory()) return true;
   if (info?.isFile()) return false;
   if (isKnownOutputExtension(path)) return false;
-  if (outType != null) return true;
-  return false;
+  return impliesDirectory;
 }
 
-function commonRoot(inputs: readonly string[], cwd: string): string {
-  if (inputs.length === 1) return resolve(cwd, inputs[0]!);
-  return cwd;
+/** Default sibling mode skips outputs an earlier run left in a walked directory. */
+export function generatedSuffixFor(flags: ReturnType<typeof parseArgs>["flags"]): string | undefined {
+  if (flagBool(flags, "in-place") || flagString(flags, "output") != null) return undefined;
+  return flagString(flags, "suffix") ?? DEFAULT_SUFFIX;
 }
 
 export async function plansFor(
@@ -113,13 +114,14 @@ export async function plansFor(
   const recursive = flagBool(flags, "recursive");
   const requireDirectory = usingOutputDest && (recursive || files.length > 1);
   if (requireDirectory) await assertDirectoryOutput(output!);
-  const root = commonRoot(state.inputs, cwd);
+  const bases = await inputBases(state.inputs, cwd);
+  const fromDirectory = bases.some((item) => item.directory);
   return planOutputs(files, {
     output,
     suffix: resolveSuffix(flagString(flags, "suffix"), usingOutputDest),
     stdout: state.stdout,
-    outputIsDirectory: requireDirectory || (await isDirectory(output, outType)),
-    root: recursive ? root : undefined,
+    outputIsDirectory: requireDirectory || (await isDirectory(output, fromDirectory || outType != null)),
+    root: recursive ? mirrorRoot(bases, cwd) : undefined,
     outType,
   });
 }

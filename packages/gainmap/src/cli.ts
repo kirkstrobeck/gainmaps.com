@@ -4,15 +4,18 @@ import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { flagBool, flagString, flagStrings, parseArgs } from "#src/args.js";
 import { convertOptions } from "#src/cli-options.js";
-import { assertInPlaceAllowed, plansFor, stripConvert } from "#src/cli-plan.js";
+import { assertInPlaceAllowed, generatedSuffixFor, plansFor, stripConvert } from "#src/cli-plan.js";
 import { convertPlans, formatError } from "#src/convert.js";
+import { exitCodeFor } from "#src/exit-code.js";
 import { collectInputs, parseExtensionList } from "#src/walk.js";
 import { runExtractSdr } from "#src/extract-sdr-cmd.js";
 import { checkUpdate, printUpdateNotice, selfUpdate, shouldSkipUpdateCheck } from "#src/update.js";
 import { readPackageVersion } from "#src/version.js";
 import { usage, USAGE } from "#src/usage.js";
+import { assertNoCollisions } from "#src/collisions.js";
+import { readStdin } from "#src/stdin.js";
 
-export { USAGE };
+export { exitCodeFor, USAGE };
 
 export async function run(argv: readonly string[]): Promise<number> {
   try {
@@ -85,39 +88,15 @@ async function execute(state: {
     recursive: flagBool(flags, "recursive"),
     extensions: parseExtensionList(flagString(flags, "ext")),
     exclude: flagStrings(flags, "exclude"),
+    generatedSuffix: generatedSuffixFor(flags),
   }, cwd);
   if (files.length === 0) throw Object.assign(new Error("no matching images"), { code: "EMPTY" });
   const plans = await plansFor(flags, files, state, cwd);
+  assertNoCollisions(plans, options.force);
   const stdinBytes = state.stdin ? await readStdin() : undefined;
   const { failures } = await convertPlans(plans, options, stdinBytes);
   if (failures > 0) return 1;
   return 0;
-}
-
-async function readStdin(): Promise<Uint8Array> {
-  return new Uint8Array(Buffer.concat(await collect(process.stdin)));
-}
-
-async function collect(stream: AsyncIterable<Buffer>): Promise<Buffer[]> {
-  const iter = stream[Symbol.asyncIterator]();
-  return readNext(iter, []);
-}
-
-async function readNext(iter: AsyncIterator<Buffer>, acc: readonly Buffer[]): Promise<Buffer[]> {
-  const step = await iter.next();
-  if (step.done) return [...acc];
-  return readNext(iter, [...acc, Buffer.from(step.value)]);
-}
-
-export function exitCodeFor(error: unknown): number {
-  if (typeof error === "object" && error != null && "code" in error) {
-    const code = (error as { code?: string }).code;
-    if (code === "EMPTY" || code === "UNSUPPORTED" || code === "ENOENT") return 2;
-  }
-  const message = formatError(error);
-  if (message.startsWith("missing") || message.includes("requires") || message.includes("must be")) return 2;
-  if (message.includes("no matching") || message.toLowerCase().includes("unsupported")) return 2;
-  return 1;
 }
 
 export function shouldRunMain(main: string | undefined, moduleUrl: string): boolean {

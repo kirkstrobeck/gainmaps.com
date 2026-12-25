@@ -11,7 +11,8 @@ Usage
 
 Input is a file, a directory, or - for stdin. Directories convert matching
 images in that folder. Use -R/--recursive for nested trees.
-extract-sdr writes the primary SDR JPEG (first SOI..EOI) from a gain map.
+extract-sdr writes the primary SDR JPEG from a gain map, without gain map
+metadata (default <name>-sdr.jpg; takes -o, -f, -n, --stdout, --stdin, --quiet).
 
 Output
   -o, --out, --output <path>
@@ -44,7 +45,7 @@ Walk
 
 Runtime
   -j, --jobs <n>        Parallel conversions (default: CPU count, max 8)
-  -v, --verbose         Log every file to stderr
+  -v, --verbose         Accepted; each file is logged unless --quiet
       --quiet           Errors only
       --continue        Keep going after a failed file
   -h, --help            Show this help
@@ -56,7 +57,8 @@ Runtime
       --auto-update     Auto-update if a newer version exists
 
 Exit codes
-  0  success   1  conversion error   2  usage / missing / empty input
+  0  success   1  conversion error (corrupt image, write failure, --continue)
+  2  usage / missing / empty input / unrecognized image / output collision
 
 Examples
   gainmap photo.jpg

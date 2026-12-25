@@ -68,7 +68,9 @@ export async function decodeImage(
 
 async function decodeHeicRaster(input: Uint8Array, maxSize?: number): Promise<RasterImage> {
   const copy = new Uint8Array(input);
-  const decoded = await decodeHeic({ buffer: copy.buffer });
+  const decoded = await decodeHeic({ buffer: copy.buffer }).catch(() => {
+    throw new Error("Unsupported image type: not a readable HEIC file");
+  });
   const pixels = new Uint8Array(decoded.data);
   if (maxSize == null) return { width: decoded.width, height: decoded.height, pixels };
   return resizeRgba(pixels, decoded.width, decoded.height, maxSize);
