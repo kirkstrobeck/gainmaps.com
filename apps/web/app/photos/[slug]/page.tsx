@@ -6,15 +6,17 @@ import Link from "next/link";
 import { preload } from "react-dom";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowBackIcon as ArrowLeftFilled, ArrowForwardIcon as ArrowRightFilled } from "@/components/icons";
+import { ArrowBackIcon as ArrowLeftFilled } from "@/components/icons";
 import { UltraWord } from "@/components/ultra-word";
 import { TEXT_ULTRA_INTENSITY } from "@/lib/text-ultra";
 
 import { PageChrome } from "@/components/page-chrome";
 import { PhotoCredit } from "@/components/photo-pair";
+import { Fact, NeighbourLink } from "@/components/photo-detail-parts";
 import { SeamComparePhoto } from "@/components/seam-compare";
 import { UltraIcon } from "@/components/ultra-icon";
 import { PHOTOS, photoBySlug, photoGainmapSrc, photoGainmapSrcset, type Photo } from "@/lib/photos/catalog";
+import { photoIntrinsicSize } from "@/lib/photos/photo-intrinsic";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -45,6 +47,8 @@ export default async function Base({ params }: Params) {
   });
 
   const neighbours = surrounding(photo.slug);
+  const size = photoIntrinsicSize(photo);
+  const ratio = size.width / size.height;
 
   return (
     <main>
@@ -69,13 +73,16 @@ export default async function Base({ params }: Params) {
 
         {/* Photo proof — no heavy card chrome, let images breathe */}
         <section className="mt-10">
-          <SeamComparePhoto photo={photo} width="100%" priority sizes="(min-width: 1024px) 1024px, 100vw" />
+          {/* The instrument's layers are absolute, so this box is what gives it a height. */}
+          <div className="mx-auto w-full" style={{ aspectRatio: ratio, maxWidth: `calc(80vh * ${ratio})` }}>
+            <SeamComparePhoto photo={photo} width="100%" height="100%" priority sizes="(min-width: 1024px) 1024px, 100vw" />
+          </div>
           <div className="mt-4">
             <PhotoCredit photo={photo} />
           </div>
           <p className="mt-5 max-w-2xl text-sm leading-6 text-[var(--muted)]">
             Drag the seam — left of it is the SDR base (dynamic-range-limit: standard), right of it
-            is the same JPEG decoded as an Ultra HDR gain map. Both use local long-edge-capped JPEGs
+            is the same JPEG decoded as an Ultra HDR gain map. Both use the same width-capped JPEGs
             so resolution and codec match exactly.
           </p>
         </section>
@@ -96,56 +103,6 @@ export default async function Base({ params }: Params) {
         </nav>
       </div>
     </main>
-  );
-}
-
-function Fact({ label, value, href }: { label: string; value: string; href: string }) {
-  return (
-    <div className="bg-[var(--panel)] px-4 py-3">
-      <dt className="text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--muted)]">
-        {label}
-      </dt>
-      <dd className="mt-1 truncate font-mono text-[12px]">
-        <a
-          className="transition hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)]"
-          href={href}
-          target={href.startsWith("http") ? "_blank" : undefined}
-          rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-        >
-          {value}
-        </a>
-      </dd>
-    </div>
-  );
-}
-
-function NeighbourLink({
-  photo,
-  direction,
-}: {
-  photo: Photo | undefined;
-  direction: "prev" | "next";
-}) {
-  if (!photo) return <span />;
-
-  const isPrev = direction === "prev";
-  return (
-    <a
-      href={`/photos/${photo.slug}`}
-      className="group inline-flex max-w-[48%] items-center gap-2 rounded-[var(--radius)] px-2 py-1 text-[var(--muted)] transition hover:text-[var(--accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
-    >
-      {isPrev && (
-        <UltraIcon size={14} className="shrink-0">
-          <ArrowLeftFilled />
-        </UltraIcon>
-      )}
-      <span className="truncate text-xs leading-5">{photo.alt}</span>
-      {!isPrev && (
-        <UltraIcon size={14} className="shrink-0">
-          <ArrowRightFilled />
-        </UltraIcon>
-      )}
-    </a>
   );
 }
 

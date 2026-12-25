@@ -57,6 +57,8 @@ describe("photos/[slug]", () => {
     const ui = await Base({ params: Promise.resolve({ slug: PHOTOS[1]!.slug }) });
     render(ui);
     expect(screen.getByText(PHOTOS[1]!.photographer)).toBeInTheDocument();
+    // The instrument has no height of its own; its wrapper must supply one.
+    expect(screen.getByTestId("seam-photo").parentElement?.style.aspectRatio).toBeTruthy();
     expect(screen.getByRole("link", { name: PHOTOS[0]!.alt })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: PHOTOS[2]!.alt })).toBeInTheDocument();
     expect(screen.getByText("Unsplash original")).toBeInTheDocument();
