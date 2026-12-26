@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import { SeamCornerButtons } from "@/components/seam-corner-buttons";
+import { createSeamGesture, type SeamMove } from "@/lib/seam-gesture";
 import { seamKeyTarget, seamValueText } from "@/lib/seam-slider";
 
 export type InstrumentProps = {
@@ -21,9 +22,8 @@ export type InstrumentProps = {
 export function SeamInstrument({ width, height, className, sdrLayerClassName, ultraLayerClassName, showCorners = true, label, sdr, ultra }: InstrumentProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<HTMLButtonElement>(null);
-  const dragging = useRef(false);
   const posRef = useRef(50);
-  const rectRef = useRef<DOMRect | null>(null);
+  const [gesture] = useState(() => createSeamGesture<HTMLDivElement>());
   const [seamSide, setSeamSide] = useState<"sdr" | "ultra" | null>(null);
 
   const applyPos = useCallback((pct: number) => {
@@ -47,24 +47,11 @@ export function SeamInstrument({ width, height, className, sdrLayerClassName, ul
     setTimeout(() => { el.classList.remove("inst--animating"); }, 350);
   }, [applyPos]);
 
-  const onPointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    /* v8 ignore next */
-    rectRef.current = containerRef.current?.getBoundingClientRect() ?? null;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    dragging.current = true;
+  const follow = useCallback((move: SeamMove<HTMLDivElement> | null) => {
+    if (!move) return;
     setSeamSide(null);
-    /* v8 ignore next */
-    if (rectRef.current) {
-      applyPos(Math.max(0, Math.min(100, ((e.clientX - rectRef.current.left) / rectRef.current.width) * 100)));
-    }
+    applyPos(move.percent);
   }, [applyPos]);
-
-  const onPointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging.current || !rectRef.current) return;
-    applyPos(Math.max(0, Math.min(100, ((e.clientX - rectRef.current.left) / rectRef.current.width) * 100)));
-  }, [applyPos]);
-
-  const stopDrag = useCallback(() => { dragging.current = false; }, []);
 
   const onKeyDown = useCallback((e: React.KeyboardEvent<HTMLButtonElement>) => {
     const next = seamKeyTarget(e.key, posRef.current);
@@ -79,10 +66,10 @@ export function SeamInstrument({ width, height, className, sdrLayerClassName, ul
       ref={containerRef}
       className={`inst${className ? ` ${className}` : ""}`}
       style={{ width, height }}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={stopDrag}
-      onPointerCancel={stopDrag}
+      onPointerDown={(e) => follow(gesture.down(e, e.currentTarget))}
+      onPointerMove={(e) => follow(gesture.move(e))}
+      onPointerUp={(e) => follow(gesture.up(e))}
+      onPointerCancel={gesture.cancel}
     >
       <div className={`inst-layer${ultraLayerClassName ? ` ${ultraLayerClassName}` : ""}`}>{ultra}</div>
       <div className={`inst-layer inst-sdr${sdrLayerClassName ? ` ${sdrLayerClassName}` : ""}`}>{sdr}</div>

@@ -42,11 +42,11 @@ describe("SeamComparePhoto input", () => {
     fireEvent.pointerMove(container, { clientX: 300, clientY: 30, pointerId: 1 });
     expect(parseFloat(container.style.getPropertyValue("--seam-x"))).toBeGreaterThan(70);
 
-    fireEvent.pointerUp(container);
+    fireEvent.pointerUp(container, { pointerId: 1 });
     fireEvent.pointerMove(container, { clientX: 40, clientY: 30, pointerId: 1 });
     expect(parseFloat(container.style.getPropertyValue("--seam-x"))).toBeGreaterThan(70);
 
-    fireEvent.pointerCancel(container);
+    fireEvent.pointerCancel(container, { pointerId: 1 });
   });
 
   it("SDR snap is 100 and Ultra snap is 0, middle snap clears side", () => {

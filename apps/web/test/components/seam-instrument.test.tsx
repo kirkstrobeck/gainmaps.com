@@ -63,7 +63,7 @@ describe("SeamInstrument", () => {
     fireEvent.pointerMove(root, { clientX: 360, clientY: 30, pointerId: 1 });
     expect(parseFloat(root.style.getPropertyValue("--seam-x"))).toBeCloseTo(90, 0);
 
-    fireEvent.pointerUp(root);
+    fireEvent.pointerUp(root, { pointerId: 1 });
     // After pointer up, further moves without a new pointerdown are ignored.
     fireEvent.pointerMove(root, { clientX: 0, clientY: 30, pointerId: 1 });
     expect(parseFloat(root.style.getPropertyValue("--seam-x"))).toBeCloseTo(90, 0);
@@ -78,7 +78,7 @@ describe("SeamInstrument", () => {
     });
     root.setPointerCapture = () => {};
     fireEvent.pointerDown(root, { clientX: 40, clientY: 30, pointerId: 1 });
-    fireEvent.pointerCancel(root);
+    fireEvent.pointerCancel(root, { pointerId: 1 });
     fireEvent.pointerMove(root, { clientX: 400, clientY: 30, pointerId: 1 });
     expect(parseFloat(root.style.getPropertyValue("--seam-x"))).toBeCloseTo(10, 0);
   });

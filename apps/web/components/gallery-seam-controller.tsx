@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 
 import { PHOTO_SRC_WIDTHS } from "@/lib/photos/widths";
+import { createSeamGesture, type SeamMove } from "@/lib/seam-gesture";
 
 function instrumentFor(target: EventTarget | null): HTMLElement | null {
   if (!(target instanceof Element)) return null;
@@ -32,7 +33,7 @@ function responsiveSources(src: string, widths: readonly number[] | string): str
 
 export function GallerySeamController({ photoStorageBase = "" }: { photoStorageBase?: string }) {
   useEffect(() => {
-    let active: { inst: HTMLElement; rect: DOMRect; pointer: number } | null = null;
+    const gesture = createSeamGesture<HTMLElement>();
     const deferred = document.querySelectorAll<HTMLImageElement>("img[data-seam-src]");
     const loadDeferredImage = (image: HTMLImageElement) => {
       const path = image.dataset.seamSrc!;
@@ -61,21 +62,16 @@ export function GallerySeamController({ photoStorageBase = "" }: { photoStorageB
       if (observer) observer.observe(image);
       if (!observer) loadDeferredImage(image);
     });
+    const follow = (move: SeamMove<HTMLElement> | null) => {
+      if (move) position(move.surface, move.percent);
+    };
     const onPointerDown = (event: PointerEvent) => {
       if (event.target instanceof Element && event.target.closest("[data-seam-snap]")) return;
       const inst = instrumentFor(event.target);
-      if (!inst) return;
-      active = { inst, rect: inst.getBoundingClientRect(), pointer: event.pointerId };
-      inst.setPointerCapture?.(event.pointerId);
-      position(inst, ((event.clientX - active.rect.left) / active.rect.width) * 100);
+      if (inst) follow(gesture.down(event, inst));
     };
-    const onPointerMove = (event: PointerEvent) => {
-      if (!active || active.pointer !== event.pointerId) return;
-      position(active.inst, ((event.clientX - active.rect.left) / active.rect.width) * 100);
-    };
-    const onPointerUp = (event: PointerEvent) => {
-      if (active?.pointer === event.pointerId) active = null;
-    };
+    const onPointerMove = (event: PointerEvent) => follow(gesture.move(event));
+    const onPointerUp = (event: PointerEvent) => follow(gesture.up(event));
     const onClick = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
       const button = event.target.closest<HTMLElement>("[data-seam-snap]");
@@ -96,7 +92,7 @@ export function GallerySeamController({ photoStorageBase = "" }: { photoStorageB
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("pointermove", onPointerMove);
     document.addEventListener("pointerup", onPointerUp);
-    document.addEventListener("pointercancel", onPointerUp);
+    document.addEventListener("pointercancel", gesture.cancel);
     document.addEventListener("click", onClick);
     document.addEventListener("keydown", onKeyDown);
     return () => {
@@ -104,7 +100,7 @@ export function GallerySeamController({ photoStorageBase = "" }: { photoStorageB
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerup", onPointerUp);
-      document.removeEventListener("pointercancel", onPointerUp);
+      document.removeEventListener("pointercancel", gesture.cancel);
       document.removeEventListener("click", onClick);
       document.removeEventListener("keydown", onKeyDown);
     };
