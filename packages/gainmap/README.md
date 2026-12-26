@@ -1,6 +1,6 @@
 # gainmap
 
-CLI to convert images into Ultra HDR JPEG gain maps (ISO/TS 21496-1). Same keep-base encoder as [gainmaps.com](https://gainmaps.com).
+CLI to convert images into Ultra HDR JPEG gain maps. Same keep-base encoder as [gainmaps.com](https://gainmaps.com).
 
 ```sh
 gainmap photo.jpg
