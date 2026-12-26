@@ -1,7 +1,7 @@
 import { readPackageVersion } from "#src/version.js";
 
 export function usage(): string {
-  return `gainmap ${readPackageVersion()} — convert images to Ultra HDR JPEG (ISO 21496-1 gain maps)
+  return `gainmap ${readPackageVersion()} — convert images to Ultra HDR JPEG (hdrgm XMP and MPF gain map)
 
 Usage
   gainmap [options] <input...>
