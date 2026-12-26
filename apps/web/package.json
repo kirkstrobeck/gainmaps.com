@@ -15,7 +15,7 @@
     "start:isolated": "NODE_ENV=production NEXT_DIST_DIR=.next-prod next start --hostname 0.0.0.0",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
-    "e2e": "playwright test smoke.spec.ts --browser chromium --reporter line",
+    "e2e": "playwright test smoke --browser chromium --reporter line",
     "fps": "tsx ../../tools/fps/measure.ts",
     "fps:assert": "tsx ../../tools/fps/assert.ts",
     "test": "flock -w 1800 .vitest.lock env NODE_OPTIONS=--max-old-space-size=10240 vitest run --coverage"
