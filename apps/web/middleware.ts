@@ -6,7 +6,6 @@ import { PHOTOS } from "@/lib/photos/catalog";
 import { isHtmlPage } from "@/lib/html-pages";
 import { MARKDOWN_NOT_FOUND, markdownResponse } from "@/lib/markdown-response";
 import { MARKDOWN_PATHS, markdownForPath } from "@/lib/page-markdown";
-import { appendVary } from "@/lib/append-vary";
 import { hostName, redirectToCanonical } from "@/lib/canonical-host";
 
 function clampIntensity(raw: string | undefined | null): number {
@@ -70,9 +69,6 @@ export function middleware(request: NextRequest) {
   }
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
-  if (MARKDOWN_PATHS.has(url.pathname)) {
-    appendVary(response.headers, "Accept");
-  }
 
   // Only set cookies when the value changes — prevents no-store Cache-Control
   // on every request, which would disqualify pages from the back/forward cache.

@@ -10,26 +10,6 @@ function request(path: string, accept: string): NextRequest {
   });
 }
 
-function varyTokens(response: Response): readonly string[] {
-  const vary = response.headers.get("vary");
-  if (!vary) return [];
-  return vary.split(",").map((part) => part.trim().toLowerCase());
-}
-
-describe("markdown-path HTML responses advertise Vary: Accept", () => {
-  for (const path of MARKDOWN_PATHS) {
-    it(`${path} HTML Vary contains Accept`, () => {
-      const response = middleware(request(path, "text/html"));
-      expect(varyTokens(response)).toContain("accept");
-    });
-  }
-
-  it("does not require Vary: Accept on paths without a markdown variant", () => {
-    const response = middleware(request("/convert", "text/html"));
-    expect(varyTokens(response)).not.toContain("accept");
-  });
-});
-
 describe("markdown Accept returns the negotiated representation", () => {
   for (const path of MARKDOWN_PATHS) {
     it(`${path} returns markdown with cache-safe headers`, async () => {
