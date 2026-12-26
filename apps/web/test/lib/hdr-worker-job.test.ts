@@ -64,12 +64,11 @@ describe("runServiceWorkerJob messages", () => {
 
   it("applies progress then done", async () => {
     const { channels } = installChannel();
-    installWorker();
+    const { postMessage } = installWorker();
     URL.createObjectURL = vi.fn(() => "blob:out");
     const onUpdate = vi.fn();
     const pending = runServiceWorkerJob(job(), { boost: 0.5 }, onUpdate);
-    await Promise.resolve();
-    await Promise.resolve();
+    await vi.waitFor(() => expect(postMessage).toHaveBeenCalled());
     const port = channels[0]!.port1;
     port.onmessage?.({ data: { type: "progress", elapsedMs: 5, phase: "Enc", progress: 40 } } as MessageEvent);
     port.onmessage?.({
@@ -91,11 +90,10 @@ describe("runServiceWorkerJob messages", () => {
 
   it("applies error messages", async () => {
     const { channels } = installChannel();
-    installWorker();
+    const { postMessage } = installWorker();
     const onUpdate = vi.fn();
     const pending = runServiceWorkerJob(job(), { boost: 0.5 }, onUpdate);
-    await Promise.resolve();
-    await Promise.resolve();
+    await vi.waitFor(() => expect(postMessage).toHaveBeenCalled());
     channels[0]!.port1.onmessage?.({
       data: { type: "error", elapsedMs: 3, error: "nope" },
     } as MessageEvent);

@@ -2,6 +2,7 @@ import { ANALYTICS_EVENTS, summarizeFile, track } from "@/lib/analytics";
 import { headroomFromBoost } from "@/lib/gain-map-encode";
 import { type Job, type JobSettings } from "@/lib/hdr-job";
 import { failJob, prepareProcessFile, resolveActiveWorker } from "@/lib/hdr-worker";
+import { limitPreparation } from "@/lib/preparation-limit";
 import { isSvgFile } from "@/lib/svg-raster";
 import { watchWorkerJob } from "@/lib/worker-watchdog";
 import { doneJob, failedJob, type WorkerMessage } from "@/lib/worker-results";
@@ -20,12 +21,13 @@ export function runServiceWorkerJob(
     const channel = new MessageChannel();
     const startedAt = Date.now();
     const gate = { open: true };
+    const watch: { job?: ReturnType<typeof watchWorkerJob> } = {};
 
     function finish() {
       /* v8 ignore next */
       if (!gate.open) return;
       gate.open = false;
-      watchdog.stop();
+      watch.job?.stop();
       channel.port1.close();
       resolve();
     }
@@ -48,15 +50,10 @@ export function runServiceWorkerJob(
       note: undefined,
     });
 
-    const watchdog = watchWorkerJob((reason) => {
-      failJob(job, options, startedAt, TIMEOUT_ERRORS[reason], onUpdate);
-      finish();
-    });
-
     channel.port1.onmessage = (event: MessageEvent<WorkerMessage>) => {
       const message = event.data;
       if (!gate.open) return;
-      watchdog.beat();
+      watch.job!.beat();
       if (message.type === "progress") {
         onUpdate({
           ...job,
@@ -78,14 +75,23 @@ export function runServiceWorkerJob(
       }
     };
 
-    void prepareProcessFile(job.file)
-      .then(async (file) => {
-        const worker = await resolveActiveWorker();
-        if (!gate.open) return;
+    async function prepare() {
+      const file = await prepareProcessFile(job.file);
+      return { file, worker: await resolveActiveWorker() };
+    }
+
+    // A timed-out preparation rejects here, so it can never post afterwards.
+    void limitPreparation(prepare())
+      .result.then(({ file, worker }) => {
         worker.postMessage(
           { type: "PROCESS_IMAGE", id: job.id, file, options },
           [channel.port2],
         );
+        // The worker's start limit counts from the post, not from preparation.
+        watch.job = watchWorkerJob((reason) => {
+          failJob(job, options, startedAt, TIMEOUT_ERRORS[reason], onUpdate);
+          finish();
+        });
       })
       .catch((error: unknown) => {
         failJob(

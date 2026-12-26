@@ -56,7 +56,7 @@ describe("resolveActiveWorker", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("throws when no worker is active", async () => {
-    const registration = { update: vi.fn(), active: null };
+    const registration = { update: vi.fn(), active: null, installing: null, addEventListener: vi.fn() };
     vi.stubGlobal("navigator", {
       serviceWorker: {
         register: vi.fn().mockResolvedValue(registration),

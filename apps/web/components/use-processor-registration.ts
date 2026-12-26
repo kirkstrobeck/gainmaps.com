@@ -5,7 +5,7 @@ import { useEffect } from "react";
 
 import { ANALYTICS_EVENTS, errorBucket, track } from "@/lib/analytics";
 import { ensureProcessorRegistration } from "@/lib/hdr-worker";
-import { WORKER_START_TIMEOUT_MS } from "@/lib/worker-watchdog";
+import { limitPreparation } from "@/lib/preparation-limit";
 
 export type WorkerState = "checking" | "ready" | "error";
 
@@ -16,15 +16,8 @@ export function useProcessorRegistration(
   useEffect(() => {
     if (!hasJobs) return;
     const gate = { open: true };
-    // `serviceWorker.ready` never settles when an install fails, so bound it.
-    const deadline = { handle: undefined as ReturnType<typeof setTimeout> | undefined };
-    const expired = new Promise<never>((_, reject) => {
-      deadline.handle = setTimeout(
-        () => reject(new Error("Service worker did not become ready in time.")),
-        WORKER_START_TIMEOUT_MS,
-      );
-    });
-    Promise.race([ensureProcessorRegistration(), expired])
+    const limited = limitPreparation(ensureProcessorRegistration());
+    limited.result
       .then(() => {
         /* v8 ignore next */
         if (gate.open) {
@@ -41,11 +34,10 @@ export function useProcessorRegistration(
             error_bucket: errorBucket(error),
           });
         }
-      })
-      .finally(() => clearTimeout(deadline.handle));
+      });
     return () => {
       gate.open = false;
-      clearTimeout(deadline.handle);
+      limited.cancel();
       // A cleared queue retries registration from scratch next time.
       setWorkerState("checking");
     };

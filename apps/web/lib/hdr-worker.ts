@@ -2,6 +2,7 @@ import { isSvgFile, rasterizeSvgToPng } from "@/lib/svg-raster";
 import { ANALYTICS_EVENTS, errorBucket, summarizeFile, track } from "@/lib/analytics";
 import { headroomFromBoost } from "@/lib/gain-map-encode";
 import { type Job, type JobSettings } from "@/lib/hdr-job";
+import { awaitProcessorReady } from "@/lib/processor-ready";
 
 export function concurrencyLimit(): number {
   const cores = navigator.hardwareConcurrency || 4;
@@ -17,7 +18,7 @@ export async function ensureProcessorRegistration(): Promise<ServiceWorkerRegist
     updateViaCache: "none",
   });
   void registration.update();
-  await navigator.serviceWorker.ready;
+  await awaitProcessorReady(registration);
   return registration;
 }
 
