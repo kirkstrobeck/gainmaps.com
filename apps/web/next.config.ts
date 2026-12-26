@@ -2,8 +2,6 @@ import type { NextConfig } from "next";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { HTML_VARY, MARKDOWN_PATHS } from "./lib/markdown-paths";
-
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 
 function resolveDistDir(): string {
@@ -74,8 +72,6 @@ const nextConfig: NextConfig = {
           },
         ],
       },
-      // These pages also answer `Accept: text/markdown`.
-      ...[...MARKDOWN_PATHS].map((source) => ({ source, headers: [{ key: "Vary", value: HTML_VARY }] })),
       {
         // The bundled SW includes libheif-js which uses Function() for WASM init.
         // This rule comes AFTER the wildcard so it overrides the wildcard CSP for this path.

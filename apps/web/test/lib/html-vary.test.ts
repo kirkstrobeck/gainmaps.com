@@ -1,16 +1,27 @@
 import { describe, expect, it } from "vitest";
 
 import { MARKDOWN_PATHS } from "@/lib/page-markdown";
-import nextConfig from "@/next.config";
+import vercelConfig from "@/vercel.json";
 
-const ROUTER_TOKENS = ["rsc", "next-router-state-tree", "next-router-prefetch", "next-router-segment-prefetch"];
+/**
+ * Next's app renderer replaces `Vary`, so Vercel's routing layer appends `Accept`
+ * after it. Pages with a markdown version need it on their HTML.
+ */
+describe("Vary: Accept route in vercel.json", () => {
+  const [route] = vercelConfig.routes;
+  const source = new RegExp(route!.src);
 
-describe("HTML Vary for pages with a markdown version", () => {
-  it("adds Accept beside every router token, on exactly those pages", async () => {
-    const rules = (await nextConfig.headers!()).filter((rule) => rule.headers.some((header) => header.key === "Vary"));
-    expect(rules.map((rule) => rule.source)).toEqual([...MARKDOWN_PATHS]);
-    for (const rule of rules) {
-      expect(rule.headers[0]!.value.split(", ")).toEqual([...ROUTER_TOKENS, "Accept"]);
+  it("appends to Vary without replacing the router tokens, then keeps routing", () => {
+    expect(route!.continue).toBe(true);
+    expect(route!.transforms).toEqual([
+      { type: "response.headers", op: "append", target: { key: "vary" }, args: "Accept" },
+    ]);
+  });
+
+  it("covers every page with a markdown version and no others", () => {
+    for (const path of MARKDOWN_PATHS) expect(path).toMatch(source);
+    for (const path of ["/convert", "/docs/more", "/photos/slug", "/developers.md"]) {
+      expect(path).not.toMatch(source);
     }
   });
 });

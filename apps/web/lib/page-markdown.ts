@@ -1,8 +1,7 @@
-import { MARKDOWN_PATHS } from "@/lib/markdown-paths";
 import { PHOTOS } from "@/lib/photos/catalog";
 
 export type MarkdownPage = "/" | "/developers" | "/docs" | "/photos" | "/logos" | "/about" | "/contact" | "/privacy";
-export { MARKDOWN_PATHS };
+export const MARKDOWN_PATHS = new Set<string>(["/", "/developers", "/docs", "/photos", "/logos", "/about", "/contact", "/privacy"]);
 
 function fm(title: string, description: string, canonical: string, lastUpdated: string): string {
   return `---\ntitle: ${title}\ndescription: ${description}\ncanonical: https://www.gainmaps.com${canonical}\nlast-updated: ${lastUpdated}\n---\n\n`;

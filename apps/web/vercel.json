@@ -1,5 +1,14 @@
 {
   "framework": "nextjs",
   "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm build"
+  "buildCommand": "pnpm build",
+  "routes": [
+    {
+      "src": "^/(developers|docs|photos|logos|about|contact|privacy)?$",
+      "transforms": [
+        { "type": "response.headers", "op": "append", "target": { "key": "vary" }, "args": "Accept" }
+      ],
+      "continue": true
+    }
+  ]
 }
