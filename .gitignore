@@ -88,6 +88,7 @@ apps/web/tmp/
 # Local Product Hunt launch kit
 misc/product-hunt/
 .sandbox-shots/
+sandbox-shots-tmp/
 
 # Next.js dev-server runtime state (SQLite database)
 apps/web/core
