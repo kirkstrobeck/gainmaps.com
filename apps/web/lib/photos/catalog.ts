@@ -6,7 +6,7 @@
  * Rebuild: npx tsx tools/photos/build-photos.ts
  */
 import { PHOTOS, type Photo } from "./catalog-data";
-import { photoWidths, type PhotoWidth } from "./widths";
+import { photoWidths, type EncodedWidth, type PhotoWidth } from "./widths";
 
 export { PHOTOS, type Photo };
 export { PHOTO_SRC_WIDTHS } from "./widths";
@@ -23,7 +23,7 @@ export function photoBySlug(slug: string): Photo | undefined {
   return PHOTOS.find((photo) => photo.slug === slug);
 }
 
-function photoUrl(photo: Photo, variant: "standard" | "gainmap", width: PhotoWidth): string {
+export function photoUrl(photo: Photo, variant: "standard" | "gainmap", width: EncodedWidth): string {
   return `${PHOTO_STORAGE_BASE_URL}/photos/${photo.slug}/${variant}-${width}.jpg`;
 }
 

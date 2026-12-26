@@ -119,7 +119,7 @@ export function HeroPhotoRotator({ initialPhoto, photos, className, photoClassNa
         onFocus={() => setFocused(true)}
         onBlur={(event) => setFocused(event.currentTarget.contains(event.relatedTarget))}
       >
-        <SeamComparePhoto photo={currentPhoto} width="100%" className={photoClassName} priority={priority} sizes={sizes} />
+        <SeamComparePhoto hero photo={currentPhoto} width="100%" className={photoClassName} priority={priority} sizes={sizes} />
         {nextPhoto && !reducedMotion ? <RotationProgress fillRef={fillRef} /> : null}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-3">

@@ -5,9 +5,9 @@
  * Build Ultra HDR gain map JPEGs and matching SDR siblings for /photos.
  *
  * For every entry in the photo catalog: skip it if every expected file exists,
- * else download the Unsplash original, decode it, and write gainmap-<w>.jpg and
+ * else (encoding only the missing widths, unless --force) download the Unsplash original, decode it, and write gainmap-<w>.jpg and
  * standard-<w>.jpg into apps/web/public/photos/<slug>/ for each width in
- * apps/web/lib/photos/widths.ts. Build packages/gainmap first.
+ * apps/web/lib/photos/widths.ts (hero photos also get the hero width). Build packages/gainmap first.
  *
  *   npx tsx tools/photos/build-photos.ts [--force] [--limit=12]
  */
@@ -16,7 +16,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { PHOTOS, type Photo } from "../../apps/web/lib/photos/catalog.ts";
-import { photoWidths, type PhotoWidth } from "../../apps/web/lib/photos/widths.ts";
+import { encodedWidths } from "../../apps/web/lib/photos/hero-photos.ts";
+import type { EncodedWidth } from "../../apps/web/lib/photos/widths.ts";
 import { errorMessage, mapChunked } from "../shared/async.ts";
 import { encodeVariants } from "./encode-variants.ts";
 import { downloadUnsplash, rasterize } from "./source.ts";
@@ -33,13 +34,14 @@ async function exists(path: string): Promise<boolean> {
   return Boolean(info && info.isFile() && info.size > 1024);
 }
 
-async function allVariantsExist(directory: string, widths: readonly PhotoWidth[]): Promise<boolean> {
-  const names = widths.flatMap((w) => [`gainmap-${w}.jpg`, `standard-${w}.jpg`]);
-  const checks = await Promise.all(names.map((name) => exists(join(directory, name))));
-  return checks.every(Boolean);
+async function missingWidths(directory: string, widths: readonly EncodedWidth[]): Promise<EncodedWidth[]> {
+  const present = await Promise.all(
+    widths.map(async (w) => (await exists(join(directory, `gainmap-${w}.jpg`))) && exists(join(directory, `standard-${w}.jpg`))),
+  );
+  return widths.filter((_, index) => !present[index]);
 }
 
-async function encodePhoto(photo: Photo, widths: readonly PhotoWidth[]): Promise<string> {
+async function encodePhoto(photo: Photo, widths: readonly EncodedWidth[]): Promise<string> {
   const maxWidth = Math.max(...widths);
   const raster = await rasterize(await downloadUnsplash(photo, maxWidth), maxWidth);
   await encodeVariants(raster.pixels, raster.width, raster.height, widths, join(publicRoot, photo.slug), BOOST);
@@ -47,8 +49,9 @@ async function encodePhoto(photo: Photo, widths: readonly PhotoWidth[]): Promise
 }
 
 async function buildOne(photo: Photo, force: boolean): Promise<Outcome> {
-  const widths = photoWidths(photo.width);
-  if (!force && (await allVariantsExist(join(publicRoot, photo.slug), widths))) {
+  const all = encodedWidths(photo);
+  const widths = force ? all : await missingWidths(join(publicRoot, photo.slug), all);
+  if (widths.length === 0) {
     return { slug: photo.slug, status: "skip", note: "already on disk" };
   }
   const outcome = await encodePhoto(photo, widths).then(

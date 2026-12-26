@@ -5,10 +5,9 @@ import type { Photo } from "@/lib/photos/catalog";
 import {
   PHOTO_HERO_SIZES,
   photoGainmapSrc,
-  photoGainmapSrcset,
   photoStandardSrc,
-  photoStandardSrcset,
 } from "@/lib/photos/catalog";
+import { heroGainmapSrcset, heroStandardSrcset } from "@/lib/photos/hero-srcset";
 import { TEXT_ULTRA_INTENSITY } from "@/lib/text-ultra";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +24,7 @@ export function HeroSection({ comparePhoto, rotationPhotos = [comparePhoto], id 
         rel="preload"
         as="image"
         href={stdSrc1280}
-        imageSrcSet={photoStandardSrcset(comparePhoto)}
+        imageSrcSet={heroStandardSrcset(comparePhoto)}
         imageSizes={PHOTO_HERO_SIZES}
         // @ts-ignore - fetchPriority is valid but typings lag
         fetchPriority="high"
@@ -34,7 +33,7 @@ export function HeroSection({ comparePhoto, rotationPhotos = [comparePhoto], id 
         rel="preload"
         as="image"
         href={photoGainmapSrc(comparePhoto)}
-        imageSrcSet={photoGainmapSrcset(comparePhoto)}
+        imageSrcSet={heroGainmapSrcset(comparePhoto)}
         imageSizes={PHOTO_HERO_SIZES}
         // @ts-ignore
         fetchPriority="high"

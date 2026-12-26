@@ -6,7 +6,7 @@ import sharp from "sharp";
 import type { Photo } from "../../apps/web/lib/photos/catalog.ts";
 import { MAX_RETRIES, RETRY_STATUSES, retryDelay, sleep } from "../shared/async.ts";
 
-const USER_AGENT = "gainmaps-photos/1.0 (https://gainmaps.com)";
+const USER_AGENT = "photo-build/1.0";
 
 export type Raster = { readonly pixels: Uint8Array; readonly width: number; readonly height: number };
 

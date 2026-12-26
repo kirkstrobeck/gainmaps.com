@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { parseSiteMode, parseSiteUltra } from "@/lib/site-appearance";
 import { TEXT_ULTRA_SLIDER_DEFAULT } from "@/lib/text-ultra";
-import { PHOTOS } from "@/lib/photos/catalog";
+import { HERO_PHOTOS } from "@/lib/photos/hero-photos";
 import { isHtmlPage } from "@/lib/html-pages";
 import { MARKDOWN_NOT_FOUND, markdownResponse } from "@/lib/markdown-response";
 import { MARKDOWN_PATHS, markdownForPath } from "@/lib/page-markdown";
@@ -15,9 +15,9 @@ function clampIntensity(raw: string | undefined | null): number {
 }
 
 function pickHeroPhoto(lastSlug: string | undefined): { slug: string; changed: boolean } {
-  const candidates = lastSlug ? PHOTOS.filter((p) => p.slug !== lastSlug) : PHOTOS;
-  const pool = candidates.length > 0 ? candidates : PHOTOS;
-  const photo = pool[Math.floor(Math.random() * pool.length)] ?? PHOTOS[0]!;
+  const candidates = lastSlug ? HERO_PHOTOS.filter((p) => p.slug !== lastSlug) : HERO_PHOTOS;
+  const pool = candidates.length > 0 ? candidates : HERO_PHOTOS;
+  const photo = pool[Math.floor(Math.random() * pool.length)] ?? HERO_PHOTOS[0]!;
   return { slug: photo.slug, changed: photo.slug !== lastSlug };
 }
 

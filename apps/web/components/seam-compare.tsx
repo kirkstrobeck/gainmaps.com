@@ -6,6 +6,7 @@ import { SeamLayerImg } from "@/components/seam-layer-img";
 import { TEXT_ULTRA_INTENSITY } from "@/lib/text-ultra";
 import type { Photo } from "@/lib/photos/catalog";
 import { photoGainmapSrc, photoGainmapSrcset, photoStandardSrc, photoStandardSrcset } from "@/lib/photos/catalog";
+import { heroGainmapSrcset, heroStandardSrcset } from "@/lib/photos/hero-srcset";
 import { photoIntrinsicSize } from "@/lib/photos/photo-intrinsic";
 
 const DEFAULT_STD_SIZES = "(min-width: 1280px) calc(100vw - 460px), 100vw";
@@ -20,6 +21,7 @@ export function SeamComparePhoto({
   deferUltra = false,
   deferStandard = false,
   lazy = false,
+  hero = false,
 }: {
   photo: Photo;
   width?: number | string;
@@ -30,6 +32,8 @@ export function SeamComparePhoto({
   deferUltra?: boolean;
   deferStandard?: boolean;
   lazy?: boolean;
+  /** Home page hero only: offers the wider hero file. */
+  hero?: boolean;
 }) {
   const stdSrc = photoStandardSrc(photo, 400);
   const gainSrc = photoGainmapSrc(photo, 400);
@@ -46,7 +50,7 @@ export function SeamComparePhoto({
       sdr={
         <SeamLayerImg
           src={stdSrc}
-          srcSet={photoStandardSrcset(photo)}
+          srcSet={hero ? heroStandardSrcset(photo) : photoStandardSrcset(photo)}
           sizes={sizes}
           alt={`${photo.alt}, Standard`}
           width={intrinsic.width}
@@ -60,7 +64,7 @@ export function SeamComparePhoto({
       ultra={
         <SeamLayerImg
           src={gainSrc}
-          srcSet={photoGainmapSrcset(photo)}
+          srcSet={hero ? heroGainmapSrcset(photo) : photoGainmapSrcset(photo)}
           sizes={sizes}
           alt={`${photo.alt}, Ultra`}
           width={intrinsic.width}

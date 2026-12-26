@@ -16,10 +16,10 @@ import { promisify } from "node:util";
 
 import sharp from "sharp";
 
-import type { PhotoWidth } from "../../apps/web/lib/photos/widths.ts";
+import type { EncodedWidth } from "../../apps/web/lib/photos/widths.ts";
 
 /** Chosen to keep the committed catalog under 120 MB. */
-const QUALITY: Record<PhotoWidth, number> = { 400: 75, 800: 80, 1280: 82 };
+const QUALITY: Record<EncodedWidth, number> = { 400: 75, 800: 80, 1280: 82, 1920: 78 };
 
 const here = dirname(fileURLToPath(import.meta.url));
 const CLI = resolve(here, "../../packages/gainmap/dist/cli.js");
@@ -47,7 +47,7 @@ async function resizeRgba(
 
 async function encodeWidth(
   px: { pixels: Uint8Array; width: number; height: number },
-  targetW: PhotoWidth,
+  targetW: EncodedWidth,
   outDir: string,
   tmp: string,
   boost: number,
@@ -84,7 +84,7 @@ export async function encodeVariants(
   pixels: Uint8Array,
   srcWidth: number,
   srcHeight: number,
-  widths: readonly PhotoWidth[],
+  widths: readonly EncodedWidth[],
   outDir: string,
   boost: number = 1.0,
 ): Promise<void> {

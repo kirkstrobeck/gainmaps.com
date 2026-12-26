@@ -1,10 +1,9 @@
 import {
   photoGainmapSrc,
-  photoGainmapSrcset,
   photoStandardSrc,
-  photoStandardSrcset,
   type Photo,
 } from "@/lib/photos/catalog";
+import { heroGainmapSrcset, heroStandardSrcset } from "@/lib/photos/hero-srcset";
 
 function preloadImage(src: string, srcSet: string, sizes: string): Promise<boolean> {
   // Only called from a client effect, which never runs server-side — window always exists here.
@@ -31,10 +30,10 @@ function preloadImage(src: string, srcSet: string, sizes: string): Promise<boole
   });
 }
 
-/** Resolves true only when both halves of the pair loaded. */
+/** For the home page hero rotation. Resolves true only when both halves of the pair loaded. */
 export function preloadPhoto(photo: Photo, sizes: string): Promise<boolean> {
   return Promise.all([
-    preloadImage(photoStandardSrc(photo, 1280), photoStandardSrcset(photo), sizes),
-    preloadImage(photoGainmapSrc(photo, 1280), photoGainmapSrcset(photo), sizes),
+    preloadImage(photoStandardSrc(photo, 1280), heroStandardSrcset(photo), sizes),
+    preloadImage(photoGainmapSrc(photo, 1280), heroGainmapSrcset(photo), sizes),
   ]).then((results) => results.every(Boolean));
 }

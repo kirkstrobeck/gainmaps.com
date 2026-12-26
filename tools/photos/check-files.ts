@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 import { PHOTOS } from "../../apps/web/lib/photos/catalog-data.ts";
-import { photoWidths } from "../../apps/web/lib/photos/widths.ts";
+import { encodedWidths } from "../../apps/web/lib/photos/hero-photos.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../apps/web/public/photos");
 
@@ -30,7 +30,7 @@ async function problems(slug: string, variant: "standard" | "gainmap", width: nu
 
 const limit = Number(process.argv[2] ?? PHOTOS.length);
 const checks = PHOTOS.slice(0, limit).flatMap((photo) =>
-  photoWidths(photo.width).flatMap((w) => [problems(photo.slug, "standard", w), problems(photo.slug, "gainmap", w)]),
+  encodedWidths(photo).flatMap((w) => [problems(photo.slug, "standard", w), problems(photo.slug, "gainmap", w)]),
 );
 const found = (await Promise.all(checks)).flat();
 found.forEach((line) => console.log(line));

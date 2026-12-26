@@ -2,11 +2,12 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { headerState } from "@/test/helpers/nav";
 import { PHOTOS } from "@/lib/photos/catalog";
+import { HERO_PHOTOS, HERO_PHOTO_SLUGS } from "@/lib/photos/hero-photos";
 import { PRODUCT_HUNT_URL } from "@/lib/product-hunt";
 
 vi.mock("@/components/hero-section", () => ({
   HeroSection: ({ comparePhoto, rotationPhotos, id }: { comparePhoto: { slug: string }; rotationPhotos?: readonly { slug: string }[]; id?: string }) => (
-    <div data-testid="hero" data-rotation-count={rotationPhotos?.length ?? 0} id={id}>{comparePhoto.slug}</div>
+    <div data-testid="hero" data-rotation-count={rotationPhotos?.length ?? 0} data-rotation={rotationPhotos?.map((p) => p.slug).join(" ")} id={id}>{comparePhoto.slug}</div>
   ),
 }));
 
@@ -40,11 +41,11 @@ vi.mock("@/lib/shuffle", () => ({
 
 describe("home page", () => {
   it("picks a hero from the x-hero-photo-slug header", async () => {
-    headerState.heroSlug = PHOTOS[1]!.slug;
+    headerState.heroSlug = HERO_PHOTOS[1]!.slug;
     const Base = (await import("@/app/page")).default;
     const ui = await Base({ searchParams: Promise.resolve({}) });
     render(ui);
-    expect(screen.getByTestId("hero")).toHaveTextContent(PHOTOS[1]!.slug);
+    expect(screen.getByTestId("hero")).toHaveTextContent(HERO_PHOTOS[1]!.slug);
     expect(screen.getByTestId("hero")).toHaveAttribute("data-rotation-count", "9");
   });
 
@@ -79,6 +80,15 @@ describe("home page", () => {
     render(ui);
     expect(screen.getByTestId("hero")).toBeInTheDocument();
     vi.restoreAllMocks();
+  });
+
+  it("shows and rotates only hero photos, even when asked for another", async () => {
+    headerState.heroSlug = PHOTOS.find((p) => !HERO_PHOTO_SLUGS.includes(p.slug))!.slug;
+    const Base = (await import("@/app/page")).default;
+    render(await Base({ searchParams: Promise.resolve({}) }));
+    const hero = screen.getByTestId("hero");
+    const shown = [hero.textContent!, ...hero.getAttribute("data-rotation")!.split(" ")];
+    expect(shown.filter((slug) => !HERO_PHOTO_SLUGS.includes(slug))).toEqual([]);
   });
 
   it("links to the Product Hunt product page", async () => {

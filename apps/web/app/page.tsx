@@ -5,6 +5,7 @@ import { HomeDropZone } from "@/components/home-drop-zone";
 import { SiteNav } from "@/components/site-nav";
 import { pageOpenGraph } from "@/lib/page-metadata";
 import { PHOTOS } from "@/lib/photos/catalog";
+import { HERO_PHOTOS } from "@/lib/photos/hero-photos";
 import { HeroSection } from "@/components/hero-section";
 import { HomeDevelopersSection } from "@/components/home-developers-section";
 import { ProductHuntSection } from "@/components/product-hunt-section";
@@ -32,15 +33,14 @@ export default async function Base({
   const heroSlug = reqHeaders.get("x-hero-photo-slug");
   const cookieStore = await cookies();
   const lastPhotoSlug = heroSlug ?? cookieStore.get("last-photo")?.value;
-  const pool = lastPhotoSlug ? PHOTOS.filter((p) => p.slug !== lastPhotoSlug) : PHOTOS;
-  const foundBySlug = heroSlug ? PHOTOS.find((p) => p.slug === heroSlug) : null;
+  const pool = lastPhotoSlug ? HERO_PHOTOS.filter((p) => p.slug !== lastPhotoSlug) : HERO_PHOTOS;
+  const foundBySlug = heroSlug ? HERO_PHOTOS.find((p) => p.slug === heroSlug) : null;
   const poolPhoto = pool[Math.floor(Math.random() * pool.length)];
   /* v8 ignore next */
-  const comparePhoto = foundBySlug ?? poolPhoto ?? PHOTOS[0]!;
+  const comparePhoto = foundBySlug ?? poolPhoto ?? HERO_PHOTOS[0]!;
   const available = PHOTOS.filter((p) => p !== comparePhoto);
-  const shuffledAvailable = shuffle(available);
-  const PHOTO_PEEK = shuffledAvailable.slice(0, 3);
-  const HERO_ROTATION = [comparePhoto, ...shuffledAvailable.slice(0, 8)];
+  const PHOTO_PEEK = shuffle(available).slice(0, 3);
+  const HERO_ROTATION = [comparePhoto, ...shuffle(HERO_PHOTOS.filter((p) => p !== comparePhoto)).slice(0, 8)];
 
   return (
     <main>

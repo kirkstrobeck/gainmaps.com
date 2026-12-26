@@ -9,6 +9,7 @@ import {
   photoStandardSrc,
   photoStandardSrcset,
 } from "@/lib/photos/catalog";
+import { heroGainmapSrcset, heroStandardSrcset } from "@/lib/photos/hero-srcset";
 
 // These check the real committed files, never a mock.
 const PUBLIC_ROOT = join(process.cwd(), "public");
@@ -23,6 +24,8 @@ function requestableUrls(photo: (typeof PHOTOS)[number]): readonly string[] {
   return [
     ...urlsFrom(photoStandardSrcset(photo)),
     ...urlsFrom(photoGainmapSrcset(photo)),
+    ...urlsFrom(heroStandardSrcset(photo)),
+    ...urlsFrom(heroGainmapSrcset(photo)),
     ...PHOTO_SRC_WIDTHS.flatMap((w) => [photoStandardSrc(photo, w), photoGainmapSrc(photo, w)]),
   ];
 }
