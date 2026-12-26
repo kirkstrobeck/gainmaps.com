@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { parseSiteMode, parseSiteUltra } from "@/lib/site-appearance";
 import { TEXT_ULTRA_SLIDER_DEFAULT } from "@/lib/text-ultra";
 import { PHOTOS } from "@/lib/photos/catalog";
+import { isHtmlPage } from "@/lib/html-pages";
+import { MARKDOWN_NOT_FOUND, markdownResponse } from "@/lib/markdown-response";
 import { MARKDOWN_PATHS, markdownForPath } from "@/lib/page-markdown";
 import { appendVary } from "@/lib/append-vary";
 import { hostName, redirectToCanonical } from "@/lib/canonical-host";
@@ -29,15 +31,9 @@ export function middleware(request: NextRequest) {
   const accept = request.headers.get("accept") ?? "";
   if (accept.includes("text/markdown")) {
     const { pathname } = request.nextUrl;
-    // Pages without a markdown version fall through to their HTML.
-    if (MARKDOWN_PATHS.has(pathname)) {
-      return new NextResponse(markdownForPath(pathname), {
-        headers: {
-          "content-type": "text/markdown; charset=utf-8",
-          "vary": "Accept, Accept-Encoding",
-        },
-      });
-    }
+    if (MARKDOWN_PATHS.has(pathname)) return markdownResponse(markdownForPath(pathname)!, 200);
+    // Real pages without a markdown version fall through to their HTML.
+    if (!isHtmlPage(pathname)) return markdownResponse(MARKDOWN_NOT_FOUND, 404);
   }
 
   const url = request.nextUrl;
