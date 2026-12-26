@@ -11,7 +11,7 @@
     },
     {
       "name": "gainmap-convert",
-      "description": "Convert photos to HDR gain map images (ISO 21496-1 Ultra HDR JPEG) locally in a browser service worker. Accepts JPEG, PNG, HEIC, WebP, or AVIF input.",
+      "description": "Convert photos to HDR gain map images (Ultra HDR JPEG with hdrgm XMP and MPF) locally in a browser service worker. Accepts JPEG, PNG, HEIC, WebP, or AVIF input.",
       "url": "https://www.gainmaps.com/convert"
     },
     {

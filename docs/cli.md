@@ -1,6 +1,6 @@
 # gainmap CLI
 
-Convert photos, logos, and other images into Ultra HDR JPEG files with an embedded gain map (ISO/TS 21496-1 / Android Ultra HDR / Apple Adaptive HDR). This is the same keep-base encoder as [gainmaps.com](https://gainmaps.com) convert.
+Convert photos, logos, and other images into Ultra HDR JPEG files with an embedded gain map (Android Ultra HDR: hdrgm XMP and MPF). This is the same keep-base encoder as [gainmaps.com](https://gainmaps.com) convert.
 
 A gain-map JPEG is still a normal JPEG: every app can open the SDR base. HDR displays expand highlights using the second layer.
 
